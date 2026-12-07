@@ -34,6 +34,12 @@ const D={
   demo:true,
   async me(){return S.session?S.students.find(s=>s.id===S.session)||null:null},
   isTeacher(){return !!S.teacher},
+  async isAppAdmin(){return false},
+  async catalogInfo(){return null},
+  async t_teachers(){return []},
+  async t_addTeacher(){throw "الإضافة متاحة على المنصة الحقيقية بس"},
+  async t_setTeacherActive(){return true},
+  async t_delTeacher(){return true},
   async signup({name,phone,password}){
     phone=norm(phone); if(name.trim().length<3) throw "اكتب اسمك الثلاثي";
     if(!/^01[0125]\d{8}$/.test(phone)) throw "رقم الموبايل غير صحيح (11 رقم)";
