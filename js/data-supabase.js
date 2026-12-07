@@ -144,7 +144,7 @@ const D={
 
   // المدرس
   async t_saveCourse(c){
-    const b=pick({title:c.title,descr:c.desc,grade:c.grade,subject:c.subject,price:c.price,old_price:c.old_price,month:c.month,starts:c.starts===""?null:c.starts,is_free:c.is_free},["title","descr","grade","subject","price","old_price","month","starts","is_free"]);
+    const b=pick({title:c.title,descr:c.desc,grade:c.grade,subject:c.subject,price:c.price,old_price:c.old_price,month:c.month,starts:c.starts===""?null:c.starts,is_free:c.is_free,image:c.image},["title","descr","grade","subject","price","old_price","month","starts","is_free","image"]);
     const r=c.id?await upd("courses","id="+eq(c.id),b):await ins("courses",b);return course(r[0])},
   async t_delCourse(id){await del("courses","id="+eq(id))},
   async t_saveLesson(l){
