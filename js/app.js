@@ -338,12 +338,12 @@ async function teacherSignup(){
 // ---------- لوحة المدرس ----------
 async function teacher(tab,arg){
   if(!DB.isStaff()){location.hash="#/teacher-login";return}
+  const isAdmin=await DB.isAppAdmin();
   const ROLETABS=window.AdminTabs?AdminTabs(DB.role()):null;
   tab=tab||(ROLETABS?ROLETABS[0][0]:"home");
-  if(ROLETABS&&!ROLETABS.some(t=>t[0]===tab)){location.hash="#/teacher/"+ROLETABS[0][0];return}
-  const isAdmin=await DB.isAppAdmin();
+  if(ROLETABS&&!ROLETABS.some(t=>t[0]===tab)&&!(tab==="teachers"&&isAdmin)){location.hash="#/teacher/"+ROLETABS[0][0];return}
   const tabs=ROLETABS||[["home","نظرة عامة"],["courses","الكورسات والدروس"],["quizzes","الكويزات"],["codes","أكواد الاشتراك"],["students","الطلاب"],["questions","أسئلة الطلاب"],["announce","الإعلانات"],["homework","الواجبات"],["settings","الهوية والإعدادات"]];
-  if(isAdmin&&!ROLETABS) tabs.push(["teachers","المدرسين"]);
+  if(isAdmin&&!tabs.some(t=>t[0]==="teachers")) tabs.push(["teachers","المدرسين"]);
   const head=`<main class="page"><div class="wrap"><h1 class="pt">لوحة تحكم المدرس</h1>${demoNote()}<div class="tabs">${tabs.map(t=>`<a href="#/teacher/${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</a>`).join("")}</div>`;
   let body="";
   const cs=await DB.courses();
