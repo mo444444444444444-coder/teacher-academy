@@ -10,7 +10,7 @@ const SK=(CF.STORAGE_KEY||"academy")+"_sb";
 const TPARAM=(new URLSearchParams(location.search).get("t")||"").trim();
 if(TPARAM){try{localStorage.setItem("tenant_slug",TPARAM)}catch(e){}}
 let TSTORED="";try{TSTORED=localStorage.getItem("tenant_slug")||""}catch(e){}
-const TENANT=(TPARAM||TSTORED||CF.TENANT_SLUG||"academy").trim();let CAT=null;
+const TENANT=(TPARAM||TSTORED||CF.TENANT_SLUG||"").trim();let CAT=null;
 const norm=p=>(p||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
 const emailOf=ph=>"p"+ph+"@students.academy-app.net";
 const ms=t=>t?new Date(t).getTime():0;
@@ -66,6 +66,18 @@ async function loadProfile(){
   ROLE=TEACH?"owner":"student";
   if(P&&!TEACH){try{ROLE=(await rpc("my_role"))||"student"}catch(e){ROLE="student"}}
 }
+// يثبّت جلسة الداخل على tenant صاحب الحساب: لو الحساب لسه بلا tenant يربطه بلينك المنصة اللي دخل منه،
+// ولو الـtenant مختلف عن اللي في اللينك يوديه على اللينك الصح بدل ما يشوف منصة تانية.
+async function pinTenant(){
+  if(!SES||!SES.user) return false;
+  let s="";
+  try{s=(await rpc("my_tenant_slug"))||""}catch(e){}
+  if(!s&&TPARAM){try{s=(await rpc("join_tenant",{p_slug:TPARAM}))||""}catch(e){}}
+  if(!s) return false;
+  try{localStorage.setItem("tenant_slug",s)}catch(e){}
+  if(s!==TENANT){location.replace(location.pathname+"?t="+encodeURIComponent(s)+(location.hash||"#/"));return true}
+  return false;
+}
 async function authCall(path,body){
   const r=await raw(path,{method:"POST",anon:true,body});const j=await r.json().catch(()=>({}));
   if(!r.ok) throw arMsg(j.msg||j.message||j.error_description||j.error_code||j.error);
@@ -75,10 +87,14 @@ async function claim(){const k=newKey();setKey(k);try{await rpc("claim_session",
 const D={
   demo:false,
   role(){return ROLE},
+  // مفيش لينك منصة ومفيش جلسة محفوظة: مفيش tenant نعرضه
+  needsLink(){try{return !TPARAM && !TSTORED && !SES}catch(e){return false}},
+  tenantSlug(){return TENANT},
   isStaff(){return ROLE!=="student"},
   async sessionOk(){if(!SES) return true;try{return !!(await rpc("session_valid"))}catch(e){return true}},
   async me(){
     if(!loaded) await loadProfile();
+    if(await pinTenant()) return null;
     if(!P||TEACH) return null;
     return {id:P.id,name:P.name,phone:P.phone,parent_token:P.parent_token};
   },
@@ -90,13 +106,14 @@ const D={
     const md={name:name.trim(),phone};if(TENANT)md.tenant_slug=TENANT;
     const j=await authCall("/auth/v1/signup",{email:emailOf(phone),password,data:md});
     if(!j.access_token) throw "الحساب اتعمل بس محتاج تأكيد. كلم المدرس.";
-    saveS({access_token:j.access_token,refresh_token:j.refresh_token,user:j.user});await claim();await loadProfile();return P;
+    saveS({access_token:j.access_token,refresh_token:j.refresh_token,user:j.user});await claim();await loadProfile();await pinTenant();return P;
   },
   async login({phone,password}){
     phone=norm(phone);
     const j=await authCall("/auth/v1/token?grant_type=password",{email:emailOf(phone),password});
     saveS({access_token:j.access_token,refresh_token:j.refresh_token,user:j.user});await claim();await loadProfile();
     if(TEACH){await D.logout();throw "ده حساب المدرس، ادخل من صفحة دخول المدرس"}
+    if(await pinTenant()) return P;
     return P;
   },
   async teacherLogin(pw,phone){
@@ -104,6 +121,7 @@ const D={
     const j=await authCall("/auth/v1/token?grant_type=password",{email:emailOf(phone),password:pw});
     saveS({access_token:j.access_token,refresh_token:j.refresh_token,user:j.user});await claim();await loadProfile();
     if(!TEACH){await D.logout();throw "الحساب ده مش حساب مدرس"}
+    await pinTenant();
   },
   async isAppAdmin(){try{return !!(await rpc("is_app_admin"))}catch(e){return false}},
   async catalogInfo(){const k=await catalog();return (k&&k.tenant)||null},
