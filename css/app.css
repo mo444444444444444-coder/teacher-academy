@@ -2,7 +2,7 @@
 :root{--navy:#070b14;--navy2:#111a2e;--gold:#e8b84a;--gold2:#c8921a;--goldl:#fbe3a0;
  --bg:#070b14;--surface:#0e1525;--surface2:#131c31;--card:#0e1525;--text:#eef1f8;--head:#ffffff;--mute:#93a0ba;--line:rgba(255,255,255,.09);--line2:rgba(232,184,74,.35);
  --ok:#2fcf8b;--bad:#ff6b5e;--r:18px;--sh:0 12px 40px rgba(0,0,0,.45);--glow:0 0 0 1px rgba(232,184,74,.25),0 10px 40px rgba(232,184,74,.12);
- --disp:'Cairo',system-ui,Tahoma,sans-serif;--body:'Cairo',system-ui,Tahoma,sans-serif}
+ --disp:'El Messiri','Cairo',serif;--body:'Cairo',system-ui,Tahoma,sans-serif}
 [data-theme=light]{--bg:#faf7f0;--surface:#ffffff;--surface2:#f4efe3;--card:#ffffff;--text:#1b2133;--head:#0b1220;--mute:#667089;--line:rgba(11,18,32,.1);--line2:rgba(200,146,26,.45);--ok:#12875a;--bad:#d0392f;--sh:0 10px 34px rgba(60,45,10,.1);--glow:0 0 0 1px rgba(200,146,26,.3),0 10px 34px rgba(200,146,26,.15)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
