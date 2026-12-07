@@ -77,7 +77,7 @@ window.XT={
   async settings(){
     const s=Object.assign({},C);
     const exp=window.XT.exportCfg();
-    return `<div class="card"><h3>هوية المنصة</h3><p class="mini" style="margin:4px 0 10px">التعديلات هنا بتتطبق على المنصة فوراً (في وضع التجربة على جهازك). لنسخة العميل النهائية: اضغط "تصدير" والصق الناتج في js/config.js.</p><form id="sf">
+    return `<div class="card"><h3>هوية المنصة</h3><p class="mini" style="margin:4px 0 10px">${DB.demo?"التعديلات بتظهر على المنصة على جهازك في وضع التجربة.":"التعديلات بتتحفظ على المنصة وبتظهر لكل الزوار فورًا."}</p><form id="sf">
     ${fld("s_BRAND","اسم المنصة",s.BRAND)}${fld("s_TEACHER_NAME","اسم المدرس",s.TEACHER_NAME)}${fld("s_TAGLINE","العنوان الرئيسي",s.TAGLINE)}${fld("s_HERO_BADGE","الشارة الصغيرة",s.HERO_BADGE)}
     <label class="f">نبذة عن المدرس</label><textarea class="inp" id="s_BIO">${esc(s.BIO)}</textarea>
     ${fld("s_GRADE","الصف",s.GRADE)}${fld("s_SUBJECTS","المواد (افصل بينهم بفاصلة)",(s.SUBJECTS||[]).join("، "))}
