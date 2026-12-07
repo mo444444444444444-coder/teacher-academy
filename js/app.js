@@ -258,7 +258,7 @@ async function quiz(id){
 async function authPage(mode){
   const su=mode==="signup";
   let hasOwner=false;try{const ci=await DB.catalogInfo();hasOwner=!!(ci&&ci.has_owner)}catch(e){}
-  const gate=su?"":`<div class="card" style="margin-bottom:16px"><h3>ادخل من هنا</h3><p class="mini" style="margin:6px 0 10px">اختار انت مين عشان توصلك الصفحة الصح.</p><div class="row" style="flex-wrap:wrap;gap:10px"><a class="btn sm" href="#/login">طالب</a><a class="btn sm ghost" href="#/teacher-login">مدرس</a>${hasOwner?"":`<a class="btn sm ghost" href="#/teacher-signup">اعمل حساب مدرس</a>`}</div></div>`;
+  window.__GATE=!su;const gate=su?"":`<div class="card" style="margin-bottom:16px"><h3>ادخل من هنا</h3><p class="mini" style="margin:6px 0 10px">اختار انت مين عشان توصلك الصفحة الصح.</p><div style="display:grid;gap:10px"><a class="btn" href="#/login">دخول الطالب</a><a class="btn ghost" href="#/teacher-login">دخول المدرس</a>${hasOwner?"":`<a class="btn ghost" href="#/teacher-signup">اعمل حساب مدرس</a>`}</div></div>`;
   shell(`<main class="page"><div class="wrap">${gate}<div class="form card"><h1 class="pt" style="text-align:center">${su?"إنشاء حساب":"تسجيل الدخول"}</h1><p class="crumb" style="text-align:center">${su?"سجل ببياناتك وابدأ المذاكرة":"أهلاً بيك تاني"}</p>${demoNote()}
    <form id="af">${su?`<label class="f">الاسم الثلاثي</label><input class="inp" id="nm" autocomplete="name" required>`:""}
    <label class="f">رقم الموبايل</label><input class="inp" id="ph" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" required>
