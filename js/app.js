@@ -511,6 +511,10 @@ async function startPage(){
 function notFound(){shell(`<main class="page"><div class="wrap"><div class="card empty-state"><h2>الصفحة مش موجودة</h2><br><a class="btn" href="#/">الرئيسية</a></div></div></main>`,"")}
 
 async function route(){
+  if(window.DB&&DB.needsLink&&DB.needsLink()){
+    document.getElementById("app").innerHTML=`<div class="wrap" style="padding:48px 16px"><div class="card" style="text-align:center"><h2 style="margin-bottom:10px">افتح لينك المنصة</h2><p class="mini" style="line-height:1.9">الصفحة دي شغالة على لينك كل مدرس لوحده.<br>افتح اللينك اللي المدرس بعته لك (اللي فيه <b dir="ltr">?t=</b>)، وهتلاقي الكورسات والاسم واللوجو بتاعه.</p></div></div>`;
+    return;
+  }
   if(!$app.innerHTML.trim())$app.innerHTML='<div style="display:grid;place-items:center;min-height:70vh;color:var(--mute)">جاري التحميل...</div>';
   const [st,,sok]=await Promise.all([DB.settings(),refreshMe(),DB.sessionOk()]);
   Object.assign(C,BASE,st);applyTheme();
