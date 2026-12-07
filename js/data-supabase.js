@@ -7,7 +7,10 @@ if(!CF.SUPABASE_URL||!CF.SUPABASE_ANON_KEY) return;
 const URL_=CF.SUPABASE_URL.replace(/\/+$/,""),KEY=CF.SUPABASE_ANON_KEY;
 const SK=(CF.STORAGE_KEY||"academy")+"_sb";
 // وضع القاعدة المشتركة: كل مدرس له slug، والزائر بياخد الكتالوج من دالة public_catalog
-const TENANT=(CF.TENANT_SLUG||"").trim();let CAT=null;
+const TPARAM=(new URLSearchParams(location.search).get("t")||"").trim();
+if(TPARAM){try{localStorage.setItem("tenant_slug",TPARAM)}catch(e){}}
+let TSTORED="";try{TSTORED=localStorage.getItem("tenant_slug")||""}catch(e){}
+const TENANT=(TPARAM||TSTORED||CF.TENANT_SLUG||"academy").trim();let CAT=null;
 const norm=p=>(p||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
 const emailOf=ph=>"p"+ph+"@students.academy-app.net";
 const ms=t=>t?new Date(t).getTime():0;
@@ -102,6 +105,12 @@ const D={
     saveS({access_token:j.access_token,refresh_token:j.refresh_token,user:j.user});await claim();await loadProfile();
     if(!TEACH){await D.logout();throw "الحساب ده مش حساب مدرس"}
   },
+  async isAppAdmin(){try{return !!(await rpc("is_app_admin"))}catch(e){return false}},
+  async catalogInfo(){const k=await catalog();return (k&&k.tenant)||null},
+  async t_teachers(){return await rpc("list_teachers")},
+  async t_addTeacher(teacher,phone,brand){return await rpc("add_teacher",{p_teacher:teacher,p_phone:phone,p_brand:brand})},
+  async t_setTeacherActive(id,active){return await rpc("set_teacher_active",{p_id:id,p_active:!!active})},
+  async t_delTeacher(id){return await rpc("delete_teacher",{p_id:id})},
   async claimTeacher(){try{let ok=false;try{ok=!!(await rpc("claim_tenant"))}catch(e){ok=!!(await rpc("claim_teacher"))}if(ok)await loadProfile();return ok}catch(e){return false}},
   async logout(){try{if(SES)await raw("/auth/v1/logout",{method:"POST"})}catch(e){}saveS(null);P=null;TEACH=false;loaded=true},
   async rotateToken(){const t=await rpc("rotate_parent_token");if(P)P.parent_token=t;return t},
