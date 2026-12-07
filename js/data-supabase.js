@@ -185,7 +185,11 @@ const D={
   async t_questions(){return rpc("staff_questions")},
   async t_answer(id,text){await upd("questions","id="+eq(id),{answer:text})},
 
-  async settings(){try{const r=await q("settings","id=eq.1&select=data");return (r[0]&&r[0].data)||{}}catch(e){return {}}},
+  // إعدادات وهو ية المنصة: للمدرس/الطالب من صف تينانته (RLS بيحدده)، وللزائر من public_brand(slug)
+  async settings(){
+    if(SES){try{const r=await q("settings","select=data&limit=1");if(r&&r[0]&&r[0].data)return r[0].data}catch(e){}}
+    try{return (await rpc("public_brand",{p_slug:TENANT}))||{}}catch(e){return {}}
+  },
   async t_uploadImage(blob,kind){
     const ext=blob.type==="image/png"?"png":"jpg",name=kind+"-"+Date.now()+"."+ext;
     const go=()=>fetch(URL_+"/storage/v1/object/branding/"+name,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+(SES&&SES.access_token),"Content-Type":blob.type,"Cache-Control":"public, max-age=31536000"},body:blob});
@@ -196,7 +200,11 @@ const D={
     const em=SES&&SES.user&&SES.user.email;if(!em) throw "سجل دخول تاني الأول";
     try{await authCall("/auth/v1/token?grant_type=password",{email:em,password:cur})}catch(e){throw "الباسورد الحالي غلط"}
     await api("/auth/v1/user",{method:"PUT",body:{password:nw}})},
-  async t_saveSettings(o){await upd("settings","id=eq.1",{data:o})},
+  async t_saveSettings(o){
+    const r=await q("settings","select=id&limit=1");
+    if(r&&r[0]) await upd("settings","id=eq."+r[0].id,{data:o});
+    else await ins("settings",{data:o});
+  },
   // v2: دفع يدوي، تعليقات، فريق، ملف الطالب
   async requestPayment(cid,ref,amount,note){return rpc("request_payment",{p_course:cid,p_reference:ref,p_amount:amount||"",p_note:note||""})},
   async myPayments(){return (await q("payment_requests","select=*&order=created_at.desc")).map(x=>({...x,at:ms(x.created_at)}))},
@@ -239,7 +247,10 @@ const D={
   async issueCert(cid){return rpc("issue_certificate",{p_course:cid})},
   async verifyCert(code){return rpc("verify_certificate",{p_code:code})},
   async myCerts(){return (await q("certificates","select=*&order=issued_at.desc")).map(c=>({...c,at:ms(c.issued_at)}))},
-  async products(){return q("products","select=*&order=ord.asc,created_at.desc")},
+  async products(){
+    if(!SES){try{const r=await rpc("public_products",{p_slug:TENANT});return Array.isArray(r)?r:[]}catch(e){return []}}
+    return q("products","select=*&order=ord.asc,created_at.desc")
+  },
   async t_saveProduct(p){const b={title:p.title,descr:p.descr||"",price:p.price||"",image:p.image||"",active:p.active!==false};const r=p.id?await upd("products","id="+eq(p.id),b):await ins("products",b);return r[0]},
   async t_delProduct(id){await del("products","id="+eq(id))},
   async placeOrder(pid,phone,address,note){return rpc("place_order",{p_product:pid,p_phone:norm(phone),p_address:address||"",p_note:note||""})},
