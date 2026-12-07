@@ -10,7 +10,7 @@ window.FONT_CHOICES={
   "Cairo":"builtin","El Messiri":"builtin",
   "Tajawal":"Tajawal:wght@400;500;700;800","Almarai":"Almarai:wght@400;700;800","IBM Plex Sans Arabic":"IBM+Plex+Sans+Arabic:wght@400;500;700",
   "Noto Kufi Arabic":"Noto+Kufi+Arabic:wght@400;600;700;800","Amiri":"Amiri:wght@400;700","Readex Pro":"Readex+Pro:wght@400;500;700",
-  "Changa":"Changa:wght@400;600;800","Harmattan":"Harmattan:wght@400;700","Lemonada":"Lemonada:wght@400;600;700","Reem Kufi":"Reem+Kufi:wght@400;600;700"
+  "Changa":"Changa:wght@400;600;800","Harmattan":"Harmattan:wght@400;700","Reem Kufi":"Reem+Kufi:wght@400;600;700"
 };
 const PALETTES=[
   ["ذهبي ملكي","#0b1f3a","#e8b84a"],["زمردي","#062b24","#2fcf8b"],["أزرق سماوي","#0a1d3d","#4aa3ff"],
