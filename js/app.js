@@ -273,6 +273,25 @@ async function teacherLogin(){
   document.getElementById("tf").onsubmit=async e=>{e.preventDefault();try{await DB.teacherLogin(document.getElementById("tp").value,(document.getElementById("tph")||{}).value);me=null;location.hash="#/teacher"}catch(x){document.getElementById("em").innerHTML=`<div class="err">${esc(x)}</div>`}};
 }
 
+// ===== النقاط والستريك والشارات (بتتحسب من بيانات الطالب نفسه) =====
+function gamify(pr,at){
+  const xp=pr.length*10+at.reduce((s,a)=>s+25+((a.total&&a.score/a.total>=0.5)?5:0),0);
+  const day=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
+  const days=[...new Set([...pr.map(p=>day(p.at)),...at.map(a=>day(a.at))])].sort((a,b)=>b-a);
+  let streak=0;
+  if(days.length){
+    const today=day(Date.now()),yday=today-86400000;
+    let cur=(days[0]===today||days[0]===yday)?days[0]:null;
+    if(cur!==null){for(const d of days){if(d===cur){streak++;cur-=86400000}else if(d<cur)break}}
+  }
+  const pass=at.some(a=>a.total&&a.score/a.total>=0.5);
+  const badges=[
+    {t:"أول درس",on:pr.length>=1},{t:"5 دروس",on:pr.length>=5},{t:"15 درس",on:pr.length>=15},
+    {t:"أول كويز",on:at.length>=1},{t:"امتحان ناجح",on:pass},{t:"100 نقطة",on:xp>=100},{t:"3 أيام متتالية",on:streak>=3}
+  ];
+  return {xp,streak,badges};
+}
+
 async function mePage(){
   if(!me){location.hash="#/login";return}
   const [cs,pr,at]=await Promise.all([DB.courses(),DB.progress(me.id),DB.attempts(me.id)]);
@@ -280,6 +299,7 @@ async function mePage(){
   const link=location.origin+location.pathname+"#/parent/"+me.parent_token;
   shell(`<main class="page"><div class="wrap"><h1 class="pt">أهلاً ${esc(me.name.split(" ")[0])} </h1><div class="crumb">${esc(me.phone)}</div>
    <div class="grid g3" style="margin-bottom:18px"><div class="card stat"><b>${en.length}</b><span>كورسات مفعّلة</span></div><div class="card stat"><b>${pr.length}</b><span>دروس خلصتها</span></div><div class="card stat"><b>${at.length}</b><span>كويزات حليتها</span></div></div>
+   ${(()=>{const g=gamify(pr,at);return `<div class="card" style="margin-bottom:18px"><div class="row"><h3>نقاطي</h3><span class="sp"></span><span class="pill gold">${g.xp} نقطة</span>${g.streak?`<span class="pill ok">${g.streak} يوم متتالي</span>`:""}</div><p class="mini" style="margin:6px 0 10px">10 نقاط لكل درس تخلصه، و25 لكل كويز (+5 لو نجحت فيه).</p><div class="row" style="flex-wrap:wrap;gap:8px">${g.badges.map(b=>`<span class="pill ${b.on?"gold":""}" style="${b.on?"":"opacity:.45"}">${esc(b.t)}</span>`).join("")}</div></div>`})()}
    <div class="card" style="margin-bottom:18px"><h3>كورساتي</h3><div class="lesson-list" style="margin-top:10px">${en.map(c=>`<a class="lrow" href="#/course/${c.id}"><span class="n">&#9654;</span><span class="t">${esc(c.title)}</span></a>`).join("")||`<p class="mini">لسه مفعلتش كورس. افتح كورس واكتب كود الاشتراك.</p>`}</div></div>
    <div class="card" style="margin-bottom:18px"><h3>لينك ولي الأمر</h3><p class="mini" style="margin:4px 0 10px">ابعت اللينك ده لولي أمرك يتابع تقدمك ودرجاتك (بدون باسورد).</p><input class="inp" id="pl" readonly dir="ltr" value="${esc(link)}"><div class="row" style="margin-top:10px"><button class="btn sm" id="cp">نسخ اللينك</button><a class="btn sm dark" target="_blank" rel="noopener" href="${wa("","تقرير متابعة "+me.name+" على "+C.BRAND+": "+link)}">إرسال لولي الأمر على واتساب</a></div></div>
    <div class="card"><h3>آخر الكويزات</h3>${at.slice(-5).reverse().map(a=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${fdate(a.at)}</span><span class="sp"></span><b>${a.score}/${a.total}</b></div>`).join("")||`<p class="mini">لسه مفيش.</p>`}</div>
@@ -337,9 +357,7 @@ async function teacher(tab,arg){
     ];
     const doneCount=steps.filter(s=>s.done).length;
     const pct=Math.round(doneCount/steps.length*100);
-    const checklist=doneCount===steps.length
-      ? `<div class="card" style="margin-top:16px"><div class="row"><b>منصتك جاهزة</b><span class="sp"></span><span class="pill ok">${steps.length} / ${steps.length}</span></div><p class="mini" style="margin-top:6px">الطلاب بيفتحوا اللينك، يسجلوا بموبايلهم، ويستخدموا الكود اللي انت بتبعته.</p></div>`
-      : `<div class="card" style="margin-top:16px"><div class="row"><h3>ابدأ من هنا</h3><span class="sp"></span><span class="mini">${doneCount} من ${steps.length}</span></div><div class="bar" style="margin:10px 0 4px"><i style="width:${pct}%"></i></div>${steps.map((s,i)=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);gap:10px;align-items:flex-start"><span class="pill ${s.done?"ok":"gold"}">${s.done?"تم":i+1}</span><div style="flex:1"><b style="${s.done?"color:var(--mute)":""}">${s.t}</b><div class="mini">${s.h}</div></div>${s.done?"":(s.href?`<a class="btn sm ghost" href="${s.href}">افتح</a>`:`<button class="btn sm ghost" id="shc2">انسخ اللينك</button>`)}</div>`).join("")}</div>`;
+    const checklist=`<div class="card" style="margin-top:16px"><div class="row"><h3>دليل البدء</h3><span class="sp"></span><span class="pill gold">9 خطوات</span></div><p class="mini" style="margin:6px 0 10px">خطوات مرتبة من أول ما تفتح اللينك لحد ما تبعت المنصة لطلابك، وكل خطوة بتتحسب لوحدها.</p><a class="btn sm" href="#/start">افتح دليل البدء</a></div>`;
     body=`<div class="grid g3s"><div class="card stat"><b>${st.length}</b><span>طالب مسجل</span></div><div class="card stat"><b>${qs.filter(q=>!q.answer).length}</b><span>أسئلة محتاجة رد</span></div><div class="card stat"><b>${codes.filter(c=>!c.used_by).length}</b><span>أكواد متاحة</span></div></div>
     ${checklist}
     <div class="card" style="margin-top:16px"><h3>لينك منصتك</h3><p class="mini" style="margin:4px 0 10px">ده اللينك اللي تبعته للطلاب. يفتح على أي موبايل من غير تحميل.</p><input class="inp" id="shl" readonly dir="ltr" value="${esc(site)}"><div class="row" style="margin-top:10px"><button class="btn sm" id="shc">نسخ اللينك</button><a class="btn sm dark" target="_blank" rel="noopener" id="shw" href="${wa("","لينك منصتنا: "+site)}">إرسال على واتساب</a></div></div>
@@ -417,6 +435,53 @@ function wireTeacher(tab,arg,cs){
   document.querySelectorAll("[data-a]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();await DB.t_answer(f.dataset.a,f.querySelector("input").value);toast("تم الرد ");teacher("questions")});
 }
 
+
+// ===== دليل البدء: 9 خطوات جوه المنصة =====
+async function onbState(){
+  const [st,cs,codes]=await Promise.all([DB.settings(),DB.courses(),DB.t_codes()]);
+  let lessons=0;for(const c of cs){lessons+=(await DB.lessons(c.id)).length}
+  const m=(st&&st.onb)||{};
+  const shared=localStorage.getItem(C.STORAGE_KEY+"_shared")==="1"||!!m.shared;
+  const brandChanged=!!(st&&((st.BRAND&&st.BRAND!==BASE.BRAND)||st.COLOR_PRIMARY||st.LOGO_URL||st.PHOTO_URL));
+  const steps=[
+    {t:"افتح اللينك",h:"انت فاتح المنصة دلوقتي. بتشتغل من المتصفح على أي موبايل من غير تحميل.",done:true,href:"#/",b:"الرئيسية"},
+    {t:"ادخل صفحة المدرس",h:"الصفحة اللي بتسجل منها حسابك انت بس. الطلبة بيدخلوا من صفحة تانية.",done:true,href:"#/teacher-login",b:"صفحة المدرس"},
+    {t:"اعمل حساب المدرس",h:"بموبايلك وباسورد تختارها. أول حساب هو المالك، ومفيش حساب تاني يقدر ياخد مكانك.",done:DB.isTeacher(),href:"#/teacher-signup",b:"الحساب"},
+    {t:"اتفرج على لوحة التحكم",h:"الإحصائيات، الكورسات، الطلبة، الأسئلة، الإعلانات. كله من تاب واحد.",done:!!m.dash,href:"#/teacher/home",b:"افتح اللوحة",mark:"dash"},
+    {t:"غيّر اسم منصتك وشكلها",h:"اسم المنصة، اللون، اللوجو، صورتك. ده اللي الطلبة هيشوفوه.",done:brandChanged,href:"#/teacher/settings",b:"الهوية والإعدادات"},
+    {t:"ضيف أول كورس",h:"اسم الكورس والسعر. مش محتاج أي حاجة تانية.",done:cs.filter(c=>!c.is_demo).length>0,href:"#/teacher/courses",b:"الكورسات"},
+    {t:"ضيف درس جوه الكورس",h:"لينك فيديو يوتيوب (Unlisted) أو ملف PDF ترفعه من جهازك.",done:lessons>0,href:cs[0]?"#/teacher/courses/"+cs[0].id:"#/teacher/courses",b:"الدروس"},
+    {t:"اطلع أكواد الاشتراك",h:"الطالب بيدفع، انت بتعمله كود، والكود بيفتح الكورس.",done:codes.length>0,href:"#/teacher/codes",b:"الأكواد"},
+    {t:"ابعت اللينك للطلاب",h:"انسخ لينك المنصة وابعته على واتساب. خلاص، المنصة شغالة.",done:shared,href:"#/teacher/home",b:"اللينك",mark:"shared"}
+  ];
+  return {steps,done:steps.filter(s=>s.done).length,st};
+}
+async function markOnb(k){
+  const st=await DB.settings();const m=Object.assign({},st.onb||{},{[k]:true});
+  await DB.t_saveSettings(Object.assign({},st,{onb:m}));
+}
+async function startPage(){
+  if(!DB.isTeacher()){location.hash="#/teacher-login";return}
+  const {steps,done}=await onbState();
+  const pct=Math.round(done/steps.length*100);
+  const all=done===steps.length;
+  shell(`<main class="page"><div class="wrap">
+    <h1 class="pt">ابدأ من هنا</h1>
+    <p class="mini" style="margin-bottom:14px">9 خطوات بالترتيب، من أول ما تفتح اللينك لحد ما تبعت المنصة لطلابك. كل خطوة ليها زرار يوديك على المكان بالظبط.</p>
+    <div class="card"><div class="row"><b>${all?"منصتك جاهزة":"تقدمك"}</b><span class="sp"></span><span class="pill ${all?"ok":"gold"}">${done} من ${steps.length}</span></div>
+      <div class="bar" style="margin:10px 0 4px"><i style="width:${pct}%"></i></div>
+      ${all?`<p class="mini" style="margin-top:8px">كل حاجة اتعملت. أي حاجة تحب تغيرها بعد كده موجودة في لوحة التحكم.</p>`:""}
+    </div>
+    ${steps.map((s,i)=>`<div class="card" style="margin-top:12px"><div class="row" style="align-items:flex-start;gap:10px">
+        <span class="pill ${s.done?"ok":"gold"}">${s.done?"تم":(i+1)}</span>
+        <div style="flex:1"><b style="${s.done?"color:var(--mute)":""}">${esc(s.t)}</b><div class="mini" style="margin-top:4px">${esc(s.h)}</div></div>
+        <a class="btn sm ${s.done?"ghost":"dark"}" href="${s.href}" ${s.mark?`data-onb="${s.mark}"`:""}>${esc(s.b)}</a>
+      </div></div>`).join("")}
+    <div class="row" style="margin-top:18px"><a class="btn" href="#/teacher/home">لوحة التحكم</a><a class="btn ghost" href="#/">الرئيسية</a></div>
+  </div></main>`,"teacher");
+  document.querySelectorAll("[data-onb]").forEach(b=>b.onclick=async()=>{await markOnb(b.dataset.onb);});
+}
+
 function notFound(){shell(`<main class="page"><div class="wrap"><div class="card empty-state"><h2>الصفحة مش موجودة</h2><br><a class="btn" href="#/">الرئيسية</a></div></div></main>`,"")}
 
 async function route(){
@@ -443,6 +508,7 @@ async function route(){
     if(p==="verify") return XP.verify(a);
     if(p==="store") return XP.store();
     if(p==="homework") return XP.homework(a);
+    if(p==="start") return startPage();
     if(p==="teacher") return teacher(a,b);
     notFound();
   }catch(e){console.error(e);shell(`<main class="page"><div class="wrap"><div class="err">حصل خطأ، جرب تاني.</div></div></main>`,"")}
