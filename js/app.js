@@ -432,7 +432,7 @@ function wireTeacher(tab,arg,cs){
   const nc=$("nc"); if(nc) nc.onclick=async()=>{const c=await DB.t_saveCourse({title:"كورس جديد",desc:"",grade:C.GRADE,subject:(C.SUBJECTS||[""])[0]});location.hash="#/teacher/courses/"+c.id};
   let cimg=(typeof c!=="undefined"&&c&&c.image)||"";
   const cpick=$("cpick"); if(cpick) cpick.onclick=async()=>{
-    try{const u=await XP.pickImageFor({w:1280,h:720,type:"image/jpeg",title:"صورة الكورس"},"course");
+    try{const u=await window.XT.pickImageFor({w:1280,h:720,type:"image/jpeg",title:"صورة الكورس"},"course");
       cimg=u;$("cprev").innerHTML=`<img src="${esc(u)}" alt="" style="width:100%;max-width:320px;border-radius:12px">`;
       const d=$("cdelimg");if(d)d.style.display="";toast("الصورة اترفعت، اضغط حفظ")}catch(x){if(String(x)!=="اتلغى")toast(String(x))}};
   const cdelimg=$("cdelimg"); if(cdelimg) cdelimg.onclick=()=>{cimg="";$("cprev").innerHTML="";cdelimg.style.display="none"};
