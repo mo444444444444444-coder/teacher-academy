@@ -268,8 +268,9 @@ async function authPage(mode){
     catch(x){document.getElementById("em").innerHTML=`<div class="err">${esc(x)}</div>`;b.disabled=false}};
 }
 async function teacherLogin(){
+  try{const ci=await DB.catalogInfo();window.__HAS_OWNER=!!(ci&&ci.has_owner)}catch(e){window.__HAS_OWNER=false}
   shell(`<main class="page"><div class="wrap"><div class="form card"><h1 class="pt" style="text-align:center">دخول المدرس</h1>${demoNote()}
-  <form id="tf">${DB.demo?"":`<label class="f">رقم موبايل المدرس</label><input class="inp" id="tph" inputmode="numeric" dir="ltr" required>`}<label class="f">الباسورد</label><input class="inp" id="tp" type="password" dir="ltr" required><div id="em"></div><button class="btn" style="width:100%;margin-top:14px">دخول</button></form>${DB.demo?"":`<p style="text-align:center;margin-top:14px" class="mini">أول مرة؟ <a href="#/teacher-signup" style="color:var(--gold);font-weight:700">اعمل حساب المدرس</a></p>`}</div></div></main>`,"me");
+  <form id="tf">${DB.demo?"":`<label class="f">رقم موبايل المدرس</label><input class="inp" id="tph" inputmode="numeric" dir="ltr" required>`}<label class="f">الباسورد</label><input class="inp" id="tp" type="password" dir="ltr" required><div id="em"></div><button class="btn" style="width:100%;margin-top:14px">دخول</button></form>${(DB.demo||!window.__HAS_OWNER)?`<p style="text-align:center;margin-top:14px" class="mini">أول مرة؟ <a href="#/teacher-signup" style="color:var(--gold);font-weight:700">اعمل حساب المدرس</a></p>`:""}</div></div></main>`,"me");
   document.getElementById("tf").onsubmit=async e=>{e.preventDefault();try{await DB.teacherLogin(document.getElementById("tp").value,(document.getElementById("tph")||{}).value);me=null;location.hash="#/teacher"}catch(x){document.getElementById("em").innerHTML=`<div class="err">${esc(x)}</div>`}};
 }
 
@@ -340,10 +341,17 @@ async function teacher(tab,arg){
   const ROLETABS=window.AdminTabs?AdminTabs(DB.role()):null;
   tab=tab||(ROLETABS?ROLETABS[0][0]:"home");
   if(ROLETABS&&!ROLETABS.some(t=>t[0]===tab)){location.hash="#/teacher/"+ROLETABS[0][0];return}
+  const isAdmin=await DB.isAppAdmin();
   const tabs=ROLETABS||[["home","نظرة عامة"],["courses","الكورسات والدروس"],["quizzes","الكويزات"],["codes","أكواد الاشتراك"],["students","الطلاب"],["questions","أسئلة الطلاب"],["announce","الإعلانات"],["homework","الواجبات"],["settings","الهوية والإعدادات"]];
+  if(isAdmin&&!ROLETABS) tabs.push(["teachers","المدرسين"]);
   const head=`<main class="page"><div class="wrap"><h1 class="pt">لوحة تحكم المدرس</h1>${demoNote()}<div class="tabs">${tabs.map(t=>`<a href="#/teacher/${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</a>`).join("")}</div>`;
   let body="";
   const cs=await DB.courses();
+  if(tab==="teachers"&&isAdmin){
+    const list=await DB.t_teachers();
+    body=`<div class="card"><h3>ضيف مدرس</h3><p class="mini" style="margin:6px 0 10px">كل مدرس بياخد لينك فاضي تمامًا زي منصتك، وهو اللي يخصصه ويضيف كورساته. مفيش حد يقدر يفتح حساب مدرس على لينك من غيرك.</p><form id="atf"><label class="f">اسم المدرس</label><input class="inp" id="atn" required><label class="f">رقم موبايله</label><input class="inp" id="atp" inputmode="numeric" dir="ltr" required><label class="f">اسم منصته</label><input class="inp" id="atb" required><div id="atm"></div><button class="btn" style="width:100%;margin-top:12px">ضيف المدرس</button></form></div>
+      <div class="card" style="margin-top:16px"><h3>المدرسين (${list.length})</h3>${list.length?list.map(t=>`<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:170px"><b>${esc(t.teacher||t.name)}</b><div class="mini">${esc(t.name)} · ${t.students} طالب · ${t.courses} كورس</div><div class="mini" dir="ltr" style="word-break:break-all">${esc(t.link)}</div></div><span class="pill ${t.active?"ok":""}">${t.active?"شغال":"موقوف"}</span><button class="btn sm ghost" data-ta="${t.id}" data-v="${t.active?0:1}">${t.active?"إيقاف":"تشغيل"}</button><button class="btn sm red" data-td="${t.id}">مسح</button></div>`).join(""):`<p class="mini">لسه مفيش مدرسين. ضيف أول واحد من الفورم اللي فوق.</p>`}</div>`;
+  }
   if(tab==="home"&&DB.role()==="owner"||tab==="home"&&DB.role()==="assistant"){
     const [st,qs,codes]=await Promise.all([DB.t_students(),DB.t_questions(),DB.t_codes()]);
     let lessons=0;for(const c of cs) lessons+=(await DB.lessons(c.id)).length;
@@ -412,6 +420,12 @@ function wireTeacher(tab,arg,cs){
   const copySite=()=>{const i=$("shl");if(!i)return;i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}markShared();toast("تم النسخ")};
   const shc=$("shc"); if(shc) shc.onclick=copySite;
   const shc2=$("shc2"); if(shc2) shc2.onclick=copySite;
+  const atf=$("atf"); if(atf) atf.onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector("button");btn.disabled=true;
+    try{const r=await DB.t_addTeacher($("atn").value,$("atp").value,$("atb").value);
+      $("atm").innerHTML=`<div class="okmsg">اتعمل. لينك المدرس: <span dir="ltr">${esc(r.link)}</span></div>`;await teacher("teachers");
+    }catch(x){$("atm").innerHTML=`<div class="err">${esc(String(x))}</div>`;btn.disabled=false}};
+  document.querySelectorAll("[data-ta]").forEach(b=>b.onclick=async()=>{await DB.t_setTeacherActive(b.dataset.ta,b.dataset.v==="1");teacher("teachers")});
+  document.querySelectorAll("[data-td]").forEach(b=>b.onclick=async()=>{if(!confirm("مسح المدرس وكل بياناته؟ الخطوة دي مش بترجع."))return;await DB.t_delTeacher(b.dataset.td);toast("اتمسح");teacher("teachers")});
   const rdemo=$("rdemo"); if(rdemo) rdemo.onclick=async()=>{
     if(!confirm("مسح كل المحتوى التجريبي؟ محتواك الحقيقي مش هيتأثر.")) return;
     const list=(cs||await DB.courses()).filter(c=>c.is_demo);
@@ -508,7 +522,11 @@ async function route(){
     if(p==="login") return authPage("login");
     if(p==="signup") return authPage("signup");
     if(p==="teacher-login") return teacherLogin();
-    if(p==="teacher-signup") return teacherSignup();
+    if(p==="teacher-signup"){
+      const ci=await DB.catalogInfo();
+      if(ci&&ci.has_owner){toast("المنصة دي ليها مدرس بالفعل، سجل دخول");location.hash="#/teacher-login";return}
+      return teacherSignup();
+    }
     if(p==="me") return mePage();
     if(p==="parent") return parent(a);
     if(p==="plan") return plan();
