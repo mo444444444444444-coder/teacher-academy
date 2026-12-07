@@ -333,7 +333,7 @@ async function teacherSignup(){
   document.getElementById("tsf").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;
     try{await DB.signup({name:document.getElementById("tn").value,phone:document.getElementById("tph2").value,password:document.getElementById("tpw2").value});
       const ok=await DB.claimTeacher();await refreshMe();
-      if(ok){toast("تم إنشاء حساب المدرس");location.hash="#/teacher"}
+      if(ok){toast("تم إنشاء حساب المدرس");location.hash="#/teacher";route()}
       else{document.getElementById("em").innerHTML='<div class="err">فيه حساب مدرس بالفعل على المنصة. سجل دخول من صفحة دخول المدرس.</div>';b.disabled=false}}
     catch(x){document.getElementById("em").innerHTML=`<div class="err">${esc(x)}</div>`;b.disabled=false}};
 }
