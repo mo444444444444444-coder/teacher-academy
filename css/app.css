@@ -293,3 +293,10 @@ a.card.course:hover .thumb svg{transform:scale(1.12)}.course .thumb svg{transiti
  .logo i{width:34px;height:34px;border-radius:11px;font-size:20px;flex:0 0 auto}
  header.top .wrap{gap:6px;height:58px}
 }
+
+/* v13: عنوان الهيرو على الموبايل — النص الطويل كان بيطلع ضخم وياخد الشاشة كلها */
+@media(max-width:560px){
+  .hero h1{font-size:clamp(24px,6.6vw,32px);line-height:1.4;letter-spacing:0}
+  .hero p{font-size:15px;line-height:1.8}
+  .hero{padding:40px 0 64px}
+}
