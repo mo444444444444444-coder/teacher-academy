@@ -49,7 +49,7 @@ XT.wire=(tab,arg,cs)=>{
       if(!marks.length){toast("اختار حالة لطالب واحد على الأقل");return}try{const n=await DB.t_markAtt(attCourse,attDay,marks);toast("تم حفظ "+n+" طالب");go()}catch(x){toast(String(x))}};
   }
   if(tab==="store"){
-    const ppick=$("ppick");if(ppick)ppick.onclick=async()=>{try{const u=await XP.pickImageFor({w:1000,h:1000,type:"image/jpeg",title:"صورة المنتج"},"product");$("pi").value=u;$("pprev").innerHTML=`<img src="${esc(u)}" alt="" style="width:100%;max-width:320px;border-radius:12px">`;toast("الصورة اترفعت، اضغط حفظ")}catch(x){if(String(x)!=="اتلغى")toast(String(x))}};
+    const ppick=$("ppick");if(ppick)ppick.onclick=async()=>{try{const u=await window.XT.pickImageFor({w:1000,h:1000,type:"image/jpeg",title:"صورة المنتج"},"product");$("pi").value=u;$("pprev").innerHTML=`<img src="${esc(u)}" alt="" style="width:100%;max-width:320px;border-radius:12px">`;toast("الصورة اترفعت، اضغط حفظ")}catch(x){if(String(x)!=="اتلغى")toast(String(x))}};
     const pdel=$("pdel");if(pdel)pdel.onclick=()=>{$("pi").value="";$("pprev").innerHTML=""};
     const f=$("pf2");if(f)f.onsubmit=async e=>{e.preventDefault();try{await DB.t_saveProduct({id:arg||undefined,title:$("pn").value,descr:$("pd").value,price:$("pp").value,image:$("pi").value,active:$("pa").checked});toast("تم الحفظ");location.hash="#/teacher/store";go()}catch(x){toast(String(x))}};
     document.querySelectorAll("[data-dp]").forEach(b=>b.onclick=async()=>{if(confirm("حذف المنتج؟")){try{await DB.t_delProduct(b.dataset.dp);toast("تم الحذف");go()}catch(x){toast(String(x))}}});
