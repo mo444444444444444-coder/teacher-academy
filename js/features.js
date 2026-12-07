@@ -93,6 +93,35 @@ window.XT={
     <div class="card" style="margin-top:16px"><h3>تغيير باسورد الدخول</h3><form id="pwf">${fld("pw_cur","الباسورد الحالي","","","password")}${fld("pw_new","الباسورد الجديد (8 حروف أو أرقام على الأقل)","","","password")}${fld("pw_new2","تأكيد الباسورد الجديد","","","password")}<div id="pw_msg"></div><button class="btn" style="margin-top:12px">تغيير الباسورد</button></form></div>
     <div class="card" style="margin-top:16px"><h3>تصدير للنسخة النهائية</h3><textarea class="inp" id="s_exp" dir="ltr" readonly style="min-height:160px;font-family:monospace;font-size:12px">${esc(exp)}</textarea><button class="btn sm" id="s_copy" style="margin-top:8px">نسخ</button></div>`;
   },
+  // نفس محرر الصور، بس بترجع لينك الصورة بعد الرفع (للكورس والمنتج)
+  pickImageFor(spec,folder){
+    return new Promise((resolve,reject)=>{
+      const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+      inp.onchange=()=>{const f=inp.files[0];if(!f)return reject("مفيش صورة");
+        if(f.size>15*1024*1024) return reject("الصورة كبيرة، اختار أصغر من 15 ميجا");
+        const url=URL.createObjectURL(f),img=new Image();
+        img.onerror=()=>reject("الملف ده مش صورة صالحة");
+        img.onload=()=>{
+          const PW=300,PH=Math.round(PW*spec.h/spec.w);let zoom=1,ox=0,oy=0;const base=Math.max(PW/img.width,PH/img.height);
+          const ov=document.createElement("div");ov.className="crop-ov";
+          ov.innerHTML=`<div class="crop-box"><h3>${spec.title}: اسحب الصورة وكبّر زي ما تحب</h3><canvas width="${PW}" height="${PH}" id="cv"></canvas><input type="range" id="zm" min="1" max="3" step="0.01" value="1"><div class="row" style="margin-top:12px"><button class="btn" id="ok">تطبيق ورفع</button><button class="btn ghost" id="no">إلغاء</button></div><div id="cm" class="mini"></div></div>`;
+          document.body.appendChild(ov);const cv=ov.querySelector("#cv"),cx=cv.getContext("2d");
+          const clamp=()=>{const w=img.width*base*zoom,h=img.height*base*zoom;ox=Math.min(0,Math.max(PW-w,ox));oy=Math.min(0,Math.max(PH-h,oy))};
+          const draw=()=>{clamp();cx.fillStyle="#fff";cx.fillRect(0,0,PW,PH);cx.imageSmoothingQuality="high";cx.drawImage(img,ox,oy,img.width*base*zoom,img.height*base*zoom)};
+          ox=(PW-img.width*base)/2;oy=(PH-img.height*base)/2;draw();
+          ov.querySelector("#zm").oninput=e=>{const c=[PW/2-ox,PH/2-oy],o=zoom;zoom=+e.target.value;ox=PW/2-c[0]*zoom/o;oy=PH/2-c[1]*zoom/o;draw()};
+          let dr=null;cv.onpointerdown=e=>{dr=[e.clientX,e.clientY,ox,oy];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!dr)return;ox=dr[2]+(e.clientX-dr[0]);oy=dr[3]+(e.clientY-dr[1]);draw()};cv.onpointerup=()=>dr=null;
+          const close=()=>{ov.remove();URL.revokeObjectURL(url)};ov.querySelector("#no").onclick=()=>{close();reject("اتلغى")};
+          ov.querySelector("#ok").onclick=async()=>{const bt=ov.querySelector("#ok");bt.disabled=true;ov.querySelector("#cm").textContent="جاري المعالجة والرفع...";
+            try{const k=spec.w/PW,out=document.createElement("canvas");out.width=spec.w;out.height=spec.h;const c2=out.getContext("2d");c2.imageSmoothingQuality="high";
+              if(spec.type==="image/jpeg"){c2.fillStyle="#fff";c2.fillRect(0,0,spec.w,spec.h)}
+              c2.drawImage(img,ox*k,oy*k,img.width*base*zoom*k,img.height*base*zoom*k);
+              const blob=await new Promise(r=>out.toBlob(r,spec.type,0.9));
+              const u=await DB.t_uploadImage(blob,folder);close();resolve(u)
+            }catch(x){ov.querySelector("#cm").textContent=String(x);bt.disabled=false}}
+        };img.src=url};
+      inp.click()});
+  },
   pickImage(key){
     const SP={LOGO_URL:{w:512,h:512,type:"image/png",title:"اللوجو"},PHOTO_URL:{w:960,h:1200,type:"image/jpeg",title:"صورة المدرس"},HERO_IMAGE:{w:1600,h:900,type:"image/jpeg",title:"صورة الغلاف"},FAVICON_URL:{w:192,h:192,type:"image/png",title:"أيقونة المتصفح"}};const spec=SP[key];
     const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
