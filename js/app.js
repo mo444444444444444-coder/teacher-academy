@@ -357,8 +357,11 @@ async function teacher(tab,arg){
     ];
     const doneCount=steps.filter(s=>s.done).length;
     const pct=Math.round(doneCount/steps.length*100);
+    const demoCourses=cs.filter(c=>c.is_demo);
+    const demoCard=demoCourses.length?`<div class="card" style="margin-top:16px;border:1px solid var(--gold)"><div class="row"><h3>محتوى تجريبي للعرض</h3><span class="sp"></span><span class="pill gold">${demoCourses.length} كورس</span></div><p class="mini" style="margin:6px 0 10px">الكورسات والدروس اللي عليها علامة "تجريبي" موجودة عشان اللينك يبان مليان قدام أي حد. أول ما تبدأ تنشر محتواك الحقيقي امسحها كلها بزرار واحد، والمحتوى الحقيقي مش هيتأثر.</p><button class="btn sm red" id="rdemo">امسح المحتوى التجريبي</button></div>`:"";
     const checklist=`<div class="card" style="margin-top:16px"><div class="row"><h3>دليل البدء</h3><span class="sp"></span><span class="pill gold">9 خطوات</span></div><p class="mini" style="margin:6px 0 10px">خطوات مرتبة من أول ما تفتح اللينك لحد ما تبعت المنصة لطلابك، وكل خطوة بتتحسب لوحدها.</p><a class="btn sm" href="#/start">افتح دليل البدء</a></div>`;
     body=`<div class="grid g3s"><div class="card stat"><b>${st.length}</b><span>طالب مسجل</span></div><div class="card stat"><b>${qs.filter(q=>!q.answer).length}</b><span>أسئلة محتاجة رد</span></div><div class="card stat"><b>${codes.filter(c=>!c.used_by).length}</b><span>أكواد متاحة</span></div></div>
+    ${demoCard}
     ${checklist}
     <div class="card" style="margin-top:16px"><h3>لينك منصتك</h3><p class="mini" style="margin:4px 0 10px">ده اللينك اللي تبعته للطلاب. يفتح على أي موبايل من غير تحميل.</p><input class="inp" id="shl" readonly dir="ltr" value="${esc(site)}"><div class="row" style="margin-top:10px"><button class="btn sm" id="shc">نسخ اللينك</button><a class="btn sm dark" target="_blank" rel="noopener" id="shw" href="${wa("","لينك منصتنا: "+site)}">إرسال على واتساب</a></div></div>
     ${DB.demo?`<div class="row" style="margin-top:16px"><button class="btn sm red" id="rs">إعادة ضبط بيانات التجربة</button></div>`:""}`;
@@ -409,6 +412,12 @@ function wireTeacher(tab,arg,cs){
   const copySite=()=>{const i=$("shl");if(!i)return;i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}markShared();toast("تم النسخ")};
   const shc=$("shc"); if(shc) shc.onclick=copySite;
   const shc2=$("shc2"); if(shc2) shc2.onclick=copySite;
+  const rdemo=$("rdemo"); if(rdemo) rdemo.onclick=async()=>{
+    if(!confirm("مسح كل المحتوى التجريبي؟ محتواك الحقيقي مش هيتأثر.")) return;
+    const list=(cs||await DB.courses()).filter(c=>c.is_demo);
+    for(const c of list) await DB.t_delCourse(c.id);
+    try{const an=await DB.announcements(); for(const a of an) if(a.is_demo) await DB.t_delAnnouncement(a.id)}catch(e){}
+    toast("اتمسح المحتوى التجريبي"); teacher("home")};
   const shw=$("shw"); if(shw) shw.onclick=()=>{markShared()};
   const rs=$("rs"); if(rs) rs.onclick=async()=>{if(confirm("متأكد؟ هيمسح كل بيانات التجربة")){await DB.t_resetDemo();toast("تم");teacher("home")}};
   const nc=$("nc"); if(nc) nc.onclick=async()=>{const c=await DB.t_saveCourse({title:"كورس جديد",desc:"",grade:C.GRADE,subject:(C.SUBJECTS||[""])[0]});location.hash="#/teacher/courses/"+c.id};
