@@ -428,7 +428,7 @@ function wireTeacher(tab,arg,cs){
   const shw=$("shw"); if(shw) shw.onclick=()=>{markShared()};
   const rs=$("rs"); if(rs) rs.onclick=async()=>{if(confirm("متأكد؟ هيمسح كل بيانات التجربة")){await DB.t_resetDemo();toast("تم");teacher("home")}};
   const nc=$("nc"); if(nc) nc.onclick=async()=>{const c=await DB.t_saveCourse({title:"كورس جديد",desc:"",grade:C.GRADE,subject:(C.SUBJECTS||[""])[0]});location.hash="#/teacher/courses/"+c.id};
-  let cimg=(c&&c.image)||"";
+  let cimg=(typeof c!=="undefined"&&c&&c.image)||"";
   const cpick=$("cpick"); if(cpick) cpick.onclick=async()=>{
     try{const u=await XP.pickImageFor({w:1280,h:720,type:"image/jpeg",title:"صورة الكورس"},"course");
       cimg=u;$("cprev").innerHTML=`<img src="${esc(u)}" alt="" style="width:100%;max-width:320px;border-radius:12px">`;
