@@ -512,8 +512,12 @@ function notFound(){shell(`<main class="page"><div class="wrap"><div class="card
 
 async function route(){
   if(window.DB&&DB.needsLink&&DB.needsLink()){
-    document.getElementById("app").innerHTML=`<div class="wrap" style="padding:48px 16px"><div class="card" style="text-align:center"><h2 style="margin-bottom:10px">افتح لينك المنصة</h2><p class="mini" style="line-height:1.9">الصفحة دي شغالة على لينك كل مدرس لوحده.<br>افتح اللينك اللي المدرس بعته لك (اللي فيه <b dir="ltr">?t=</b>)، وهتلاقي الكورسات والاسم واللوجو بتاعه.</p></div></div>`;
-    return;
+    const hh=location.hash||"#/";
+    const loginish=/^#\/(login|student-login|teacher-login|teacher-signup)/.test(hh);
+    if(!loginish){
+      document.getElementById("app").innerHTML=`<div class="wrap" style="padding:48px 16px"><div class="card" style="text-align:center"><h2 style="margin-bottom:10px">افتح لينك المنصة</h2><p class="mini" style="line-height:1.9">الصفحة دي شغالة على لينك كل مدرس لوحده.<br>افتح اللينك اللي المدرس بعته لك (اللي فيه <b dir="ltr">?t=</b>)، وهتلاقي الكورسات والاسم واللوجو بتاعه.</p><a class="btn" href="#/login" style="margin-top:14px;display:inline-block">دخول بحسابي</a></div></div>`;
+      return;
+    }
   }
   if(!$app.innerHTML.trim())$app.innerHTML='<div style="display:grid;place-items:center;min-height:70vh;color:var(--mute)">جاري التحميل...</div>';
   const [st,,sok]=await Promise.all([DB.settings(),refreshMe(),DB.sessionOk()]);
