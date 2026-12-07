@@ -6,6 +6,8 @@ const CF=window.CONFIG||{};
 if(!CF.SUPABASE_URL||!CF.SUPABASE_ANON_KEY) return;
 const URL_=CF.SUPABASE_URL.replace(/\/+$/,""),KEY=CF.SUPABASE_ANON_KEY;
 const SK=(CF.STORAGE_KEY||"academy")+"_sb";
+// وضع القاعدة المشتركة: كل مدرس له slug، والزائر بياخد الكتالوج من دالة public_catalog
+const TENANT=(CF.TENANT_SLUG||"").trim();let CAT=null;
 const norm=p=>(p||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
 const emailOf=ph=>"p"+ph+"@students.academy-app.net";
 const ms=t=>t?new Date(t).getTime():0;
@@ -47,6 +49,7 @@ const ins=(t,body,prefer)=>api("/rest/v1/"+t,{method:"POST",body,prefer:prefer||
 const upd=(t,filter,body)=>api("/rest/v1/"+t+"?"+filter,{method:"PATCH",body,prefer:"return=representation"});
 const del=(t,filter)=>api("/rest/v1/"+t+"?"+filter,{method:"DELETE"});
 const rpc=(f,body)=>api("/rest/v1/rpc/"+f,{method:"POST",body:body||{}});
+async function catalog(){if(CAT)return CAT;if(!TENANT)return null;try{CAT=await rpc("public_catalog",{p_slug:TENANT})}catch(e){CAT=null}return CAT}
 const eq=v=>"eq."+encodeURIComponent(v);
 const pick=(o,keys)=>{const r={};keys.forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});return r};
 const course=c=>c&&({...c,desc:c.descr||""});
@@ -81,7 +84,8 @@ const D={
     phone=norm(phone); if(name.trim().length<3) throw "اكتب اسمك الثلاثي";
     if(!/^01[0125]\d{8}$/.test(phone)) throw "رقم الموبايل غير صحيح (11 رقم)";
     if(password.length<6) throw "الباسورد 6 حروف أو أرقام على الأقل";
-    const j=await authCall("/auth/v1/signup",{email:emailOf(phone),password,data:{name:name.trim(),phone}});
+    const md={name:name.trim(),phone};if(TENANT)md.tenant_slug=TENANT;
+    const j=await authCall("/auth/v1/signup",{email:emailOf(phone),password,data:md});
     if(!j.access_token) throw "الحساب اتعمل بس محتاج تأكيد. كلم المدرس.";
     saveS({access_token:j.access_token,refresh_token:j.refresh_token,user:j.user});await claim();await loadProfile();return P;
   },
@@ -98,13 +102,13 @@ const D={
     saveS({access_token:j.access_token,refresh_token:j.refresh_token,user:j.user});await claim();await loadProfile();
     if(!TEACH){await D.logout();throw "الحساب ده مش حساب مدرس"}
   },
-  async claimTeacher(){try{const ok=!!(await rpc("claim_teacher"));if(ok)await loadProfile();return ok}catch(e){return false}},
+  async claimTeacher(){try{let ok=false;try{ok=!!(await rpc("claim_tenant"))}catch(e){ok=!!(await rpc("claim_teacher"))}if(ok)await loadProfile();return ok}catch(e){return false}},
   async logout(){try{if(SES)await raw("/auth/v1/logout",{method:"POST"})}catch(e){}saveS(null);P=null;TEACH=false;loaded=true},
   async rotateToken(){const t=await rpc("rotate_parent_token");if(P)P.parent_token=t;return t},
 
-  async courses(){return (await q("courses","select=*&order=ord.asc,title.asc")).map(course)},
+  async courses(){if(!SES){const k=await catalog();if(k&&k.courses)return k.courses.map(course)}return (await q("courses","select=*&order=ord.asc,title.asc")).map(course)},
   async course(id){const r=await q("courses","id="+eq(id)+"&select=*");return course(r[0])},
-  async lessons(cid){return q("lessons","course_id="+eq(cid)+"&select=*&order=ord.asc")},
+  async lessons(cid){if(!SES){const k=await catalog();const x=k&&(k.courses||[]).find(z=>z.id===cid);if(x&&x.lessons)return x.lessons}return q("lessons","course_id="+eq(cid)+"&select=*&order=ord.asc")},
   async lesson(id){const r=await q("lessons","id="+eq(id)+"&select=*");return r[0]},
   async enrolled(sid,cid){
     if(!sid) return false;if(ROLE!=="student") return true;
@@ -180,7 +184,7 @@ const D={
   async postComment(lid,body,parent){return rpc("post_comment",{p_lesson:lid,p_body:body,p_parent:parent||null})},
   async moderateComment(id,hidden){await rpc("moderate_comment",{p_id:id,p_hidden:hidden})},
   async updateProfile(o){await rpc("update_profile",{p_name:o.name,p_parent_phone:o.parent_phone||"",p_grade:o.grade||"",p_gov:o.governorate||""});await loadProfile()},
-  async announcements(){return (await q("announcements","select=*&order=at.desc")).map(a=>({...a,at:ms(a.at)}))},
+  async announcements(){if(!SES){const k=await catalog();if(k&&k.announcements)return k.announcements.map(a=>({...a,at:ms(a.at)}))}return (await q("announcements","select=*&order=at.desc")).map(a=>({...a,at:ms(a.at)}))},
   async t_addAnnouncement(text,link){await ins("announcements",{text,link:link||""},"return=minimal")},
   async t_delAnnouncement(id){await del("announcements","id="+eq(id))},
   async leaderboard(){return (await rpc("leaderboard")).map(r=>({id:r.name,name:r.name,points:+r.points}))},
