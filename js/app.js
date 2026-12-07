@@ -349,8 +349,7 @@ async function teacher(tab,arg){
   const cs=await DB.courses();
   if(tab==="teachers"&&isAdmin){
     const list=await DB.t_teachers();
-    body=`<div class="card"><h3>ضيف مدرس</h3><p class="mini" style="margin:6px 0 10px">كل مدرس بياخد لينك فاضي تمامًا زي منصتك، وهو اللي يخصصه ويضيف كورساته. مفيش حد يقدر يفتح حساب مدرس على لينك من غيرك.</p><form id="atf"><label class="f">اسم المدرس</label><input class="inp" id="atn" required><label class="f">رقم موبايله</label><input class="inp" id="atp" inputmode="numeric" dir="ltr" required><label class="f">اسم منصته</label><input class="inp" id="atb" required><div id="atm"></div><button class="btn" style="width:100%;margin-top:12px">ضيف المدرس</button></form></div>
-      <div class="card" style="margin-top:16px"><h3>المدرسين (${list.length})</h3>${list.length?list.map(t=>`<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:170px"><b>${esc(t.teacher||t.name)}</b><div class="mini">${esc(t.name)} · ${t.students} طالب · ${t.courses} كورس</div><div class="mini" dir="ltr" style="word-break:break-all">${esc(t.link)}</div></div><span class="pill ${t.active?"ok":""}">${t.active?"شغال":"موقوف"}</span><button class="btn sm ghost" data-ta="${t.id}" data-v="${t.active?0:1}">${t.active?"إيقاف":"تشغيل"}</button><button class="btn sm red" data-td="${t.id}">مسح</button></div>`).join(""):`<p class="mini">لسه مفيش مدرسين. ضيف أول واحد من الفورم اللي فوق.</p>`}</div>`;
+    body=`<div class="card"><div class="row"><h3>المدرسين</h3><span class="sp"></span><span class="pill gold">${list.length}</span></div><p class="mini" style="margin:6px 0 10px">قايمة المدرسين اللي ليهم لينك على المنصة. القايمة للعرض بس، وكل مدرس بيدير منصته بنفسه.</p>${list.length?list.map(t=>`<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:170px"><b>${esc(t.teacher||t.name)}</b><div class="mini">${esc(t.name)} · ${t.students} طالب · ${t.courses} كورس</div><div class="mini" dir="ltr" style="word-break:break-all">${esc(t.link)}</div></div><span class="pill ${t.active?"ok":""}">${t.active?"شغال":"موقوف"}</span></div>`).join(""):`<p class="mini">لسه مفيش مدرسين على لينك تاني.</p>`}</div>`;
   }
   if(tab==="home"&&DB.role()==="owner"||tab==="home"&&DB.role()==="assistant"){
     const [st,qs,codes]=await Promise.all([DB.t_students(),DB.t_questions(),DB.t_codes()]);
@@ -420,12 +419,6 @@ function wireTeacher(tab,arg,cs){
   const copySite=()=>{const i=$("shl");if(!i)return;i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}markShared();toast("تم النسخ")};
   const shc=$("shc"); if(shc) shc.onclick=copySite;
   const shc2=$("shc2"); if(shc2) shc2.onclick=copySite;
-  const atf=$("atf"); if(atf) atf.onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector("button");btn.disabled=true;
-    try{const r=await DB.t_addTeacher($("atn").value,$("atp").value,$("atb").value);
-      $("atm").innerHTML=`<div class="okmsg">اتعمل. لينك المدرس: <span dir="ltr">${esc(r.link)}</span></div>`;await teacher("teachers");
-    }catch(x){$("atm").innerHTML=`<div class="err">${esc(String(x))}</div>`;btn.disabled=false}};
-  document.querySelectorAll("[data-ta]").forEach(b=>b.onclick=async()=>{await DB.t_setTeacherActive(b.dataset.ta,b.dataset.v==="1");teacher("teachers")});
-  document.querySelectorAll("[data-td]").forEach(b=>b.onclick=async()=>{if(!confirm("مسح المدرس وكل بياناته؟ الخطوة دي مش بترجع."))return;await DB.t_delTeacher(b.dataset.td);toast("اتمسح");teacher("teachers")});
   const rdemo=$("rdemo"); if(rdemo) rdemo.onclick=async()=>{
     if(!confirm("مسح كل المحتوى التجريبي؟ محتواك الحقيقي مش هيتأثر.")) return;
     const list=(cs||await DB.courses()).filter(c=>c.is_demo);
