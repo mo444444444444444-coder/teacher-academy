@@ -183,8 +183,13 @@ const D={
     const r=await ins("codes",rows);return r.map(k=>({...k,used_by:null,created:ms(k.created_at)}))},
   async t_codes(){return (await q("codes","select=*&order=created_at.desc")).map(k=>({...k,created:ms(k.created_at)}))},
   async t_students(){
-    const [ps,en,pr,at]=await Promise.all([rpc("staff_students"),q("enrollments","select=*"),q("progress","select=student_id,lesson_id"),q("attempts","select=*")]);
-    return ps.map(s=>({...s,created:s.created_at,enrollments:en.filter(e=>e.student_id===s.id).map(e=>({...e,expires:ms(e.expires_at)})),done:pr.filter(p=>p.student_id===s.id).length,attempts:at.filter(a=>a.student_id===s.id).map(a=>({...a,at:ms(a.at)}))}))},
+    const [ps,en,pr,at,qz]=await Promise.all([rpc("staff_students"),q("enrollments","select=*"),q("progress","select=student_id,lesson_id"),q("attempts","select=*"),q("quizzes","select=id,lesson_id,pass_mark")]);
+    return ps.map(s=>{
+      const mine=at.filter(a=>a.student_id===s.id),passed=new Set();
+      mine.forEach(a=>{const z=(qz||[]).find(x=>x.id===a.quiz_id);if(z&&z.pass_mark>0&&a.total>0&&a.score*100/a.total>=z.pass_mark&&z.lesson_id)passed.add(z.lesson_id)});
+      const doneL=new Set([...pr.filter(p=>p.student_id===s.id).map(p=>p.lesson_id),...passed]);
+      return {...s,created:s.created_at,enrollments:en.filter(e=>e.student_id===s.id).map(e=>({...e,expires:ms(e.expires_at)})),done:doneL.size,attempts:mine.map(a=>({...a,at:ms(a.at)}))};
+    })},
   async t_studentReport(sid){
     const [ps,en,pr,at,cs,ls,qz,fl]=await Promise.all([
       rpc("staff_students"),
