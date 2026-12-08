@@ -18,9 +18,11 @@ window.XP={
     let code;try{code=await DB.issueCert(cid)}catch(e){toast(String(e));location.hash="#/course/"+cid;return}
     const mc=(await DB.myCerts()).find(x=>x.code===code);const when=new Date(mc&&(mc.issued_at||mc.at)||Date.now());
     const vurl=location.href.split("#")[0]+"#/verify/"+code;
-    sh(`<main class="page"><div class="wrap" style="max-width:820px"><div class="cert" id="cert"><div class="cert-in"><div class="mini" style="letter-spacing:2px">${esc(C.BRAND)}</div><h1>شهادة إتمام</h1><p>تشهد ${esc(C.BRAND)} بأن الطالب/ة</p><h2>${esc(m.name)}</h2><p>قد أتم/ت بنجاح كورس</p><h3>${esc(c.title)}</h3><p class="mini">تحت إشراف ${esc(C.TEACHER_NAME)}<br>${when.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})}</p><p class="mini" dir="ltr" style="margin-top:10px">رقم الشهادة: <b>${esc(code)}</b></p></div></div>
-    <p class="mini" style="text-align:center;margin-top:10px">أي شخص يقدر يتأكد إن الشهادة حقيقية من الرابط: <span dir="ltr">${esc(vurl)}</span></p>
-    <div class="row" style="margin-top:16px;justify-content:center"><button class="btn" onclick="window.print()">طباعة / حفظ PDF</button><a class="btn ghost" href="#/course/${cid}">رجوع</a></div></div></main>`,"me");
+    const qr="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data="+encodeURIComponent(vurl);
+    sh(`<main class="page"><div class="wrap" style="max-width:820px"><div class="cert" id="cert"><div class="cert-in"><div class="mini" style="letter-spacing:2px">${esc(C.BRAND)}</div><h1>${esc(C.CERT_TITLE||"شهادة إتمام")}</h1><p>${esc(C.CERT_NOTE||("تشهد "+C.BRAND+" بأن الطالب/ة"))}</p><h2>${esc(m.name)}</h2><p>قد أتم/ت بنجاح كورس</p><h3>${esc(c.title)}</h3><p class="mini">تحت إشراف ${esc(C.CERT_SIGN||C.TEACHER_NAME)}<br>${when.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})}</p>
+    <div class="row" style="justify-content:center;align-items:center;gap:14px;margin-top:12px"><img src="${qr}" alt="QR" width="104" height="104" style="background:#fff;padding:6px;border-radius:10px"><div><div class="mini">امسح الكود للتحقق</div><div class="mini" dir="ltr">رقم الشهادة: <b>${esc(code)}</b></div></div></div></div></div>
+    <p class="mini noprint" style="text-align:center;margin-top:10px">أي شخص يقدر يتأكد إن الشهادة حقيقية من الرابط: <span dir="ltr">${esc(vurl)}</span></p>
+    <div class="row noprint" style="margin-top:16px;justify-content:center"><button class="btn" onclick="window.print()">تحميل PDF / طباعة</button><a class="btn ghost" href="#/course/${cid}">رجوع</a></div></div></main>`,"me");
   },
   async verify(code){
     let r=null,bad=false;if(code){try{r=await DB.verifyCert(code)}catch(e){bad=true}}
@@ -88,6 +90,8 @@ window.XT={
     ${fld("s_WHATSAPP","واتساب المدرس (دولي بدون +)",s.WHATSAPP,"201012345678")}
     <h3 style="margin:18px 0 4px">حصة لايف (كارت "لايف دلوقتي" في الرئيسية)</h3><p class="mini">استخدم YouTube Live أو Google Meet (مجانيين). سيب اللينك فاضي علشان الكارت يختفي.</p>
     ${fld("s_LIVE_TITLE","عنوان الحصة",s.LIVE_TITLE,"مراجعة Unit 1")}${fld("s_LIVE_AT","الميعاد (نص)",s.LIVE_AT,"الخميس 8 مساءً")}${fld("s_LIVE_LINK","لينك الحصة",s.LIVE_LINK,"https://...")}
+    <h3 style="margin:18px 0 4px">شهادة الإتمام (تقدر تغيّر كلامها)</h3><p class="mini">الكلام ده هو اللي بيظهر في الشهادة اللي الطالب بيحمّلها PDF.</p>
+    ${fld("s_CERT_TITLE","عنوان الشهادة",s.CERT_TITLE||"شهادة إتمام")}${fld("s_CERT_NOTE","السطر اللي قبل اسم الطالب",s.CERT_NOTE||("تشهد "+(s.BRAND||"")+" بأن الطالب/ة"))}${fld("s_CERT_SIGN","اسم اللي بيوقّع تحت (تحت إشراف)",s.CERT_SIGN||s.TEACHER_NAME)}
     <label class="f">طريقة الدفع / الاشتراك</label><textarea class="inp" id="s_PAYMENT_INFO">${esc(s.PAYMENT_INFO)}</textarea>
     <div class="row" style="margin-top:14px"><button class="btn">حفظ</button><button type="button" class="btn ghost" id="s_reset">رجوع للإعدادات الأصلية</button></div></form></div>
     <div class="card" style="margin-top:16px"><h3>تغيير باسورد الدخول</h3><form id="pwf">${fld("pw_cur","الباسورد الحالي","","","password")}${fld("pw_new","الباسورد الجديد (8 حروف أو أرقام على الأقل)","","","password")}${fld("pw_new2","تأكيد الباسورد الجديد","","","password")}<div id="pw_msg"></div><button class="btn" style="margin-top:12px">تغيير الباسورد</button></form></div>
@@ -158,7 +162,7 @@ window.XT={
       document.querySelectorAll("[data-dh]").forEach(b=>b.onclick=async()=>{if(confirm("حذف الواجب؟")){await DB.t_delHomework(b.dataset.dh);window.APP.route()}});
       document.querySelectorAll("[data-g]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const i=f.querySelectorAll("input");await DB.t_grade(f.dataset.g,i[0].value,i[1].value);toast("تم الحفظ ")})}
     if(tab==="settings"){
-      $("sf").onsubmit=async e=>{e.preventDefault();const o=Object.assign({},await DB.settings());["BRAND","TEACHER_NAME","TAGLINE","HERO_BADGE","BIO","GRADE","LOGO_URL","LOGO_LETTER","PHOTO_URL","COLOR_PRIMARY","COLOR_ACCENT","WHATSAPP","PAYMENT_INFO","LIVE_TITLE","LIVE_AT","LIVE_LINK"].forEach(k=>o[k]=$("s_"+k).value.trim());o.SUBJECTS=$("s_SUBJECTS").value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);o.WHATSAPP=o.WHATSAPP.replace(/\D/g,"");await DB.t_saveSettings(o);toast("تم الحفظ ");window.APP.route()};
+      $("sf").onsubmit=async e=>{e.preventDefault();const o=Object.assign({},await DB.settings());["BRAND","TEACHER_NAME","TAGLINE","HERO_BADGE","BIO","GRADE","LOGO_URL","LOGO_LETTER","PHOTO_URL","COLOR_PRIMARY","COLOR_ACCENT","WHATSAPP","PAYMENT_INFO","LIVE_TITLE","LIVE_AT","LIVE_LINK","CERT_TITLE","CERT_NOTE","CERT_SIGN"].forEach(k=>o[k]=$("s_"+k).value.trim());o.SUBJECTS=$("s_SUBJECTS").value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);o.WHATSAPP=o.WHATSAPP.replace(/\D/g,"");await DB.t_saveSettings(o);toast("تم الحفظ ");window.APP.route()};
       document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{$("s_"+b.dataset.rm).value="";$("p_"+b.dataset.rm).innerHTML="<span>تم الحذف، اضغط حفظ</span>"});
       document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>window.XT.pickImage(b.dataset.up));
       $("pwf").onsubmit=async e=>{e.preventDefault();const m=$("pw_msg"),cur=$("pw_cur").value,n1=$("pw_new").value,n2=$("pw_new2").value;
