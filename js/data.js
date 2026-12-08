@@ -114,6 +114,8 @@ const D={
 
   // ----- مميزات إضافية -----
   async settings(){return S.settings},
+  async courseProgress(){return null},
+  async quizAway(){},
   async t_saveSettings(o){const k=S.settings.TPW;S.settings=o;if(k)S.settings.TPW=k;save()},
   async t_uploadImage(blob,kind){return await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no("تعذر قراءة الصورة");r.readAsDataURL(blob)})},
   async changePassword(cur,nw){if(cur!==(S.settings.TPW||CF.DEMO_TEACHER_PASSWORD||"teacher123"))throw "الباسورد الحالي غلط";S.settings.TPW=nw;save()},
