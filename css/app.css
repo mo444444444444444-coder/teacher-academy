@@ -300,3 +300,11 @@ a.card.course:hover .thumb svg{transform:scale(1.12)}.course .thumb svg{transiti
   .hero p{font-size:15px;line-height:1.8}
   .hero{padding:40px 0 64px}
 }
+
+@media print{
+  body{background:#fff!important}
+  header,footer,.tabs,.tabbar,.bnav,.bottom-nav,.noprint{display:none!important}
+  .page{padding:0!important}
+  .cert{box-shadow:none!important;border:2px solid #111!important;margin:0 auto!important;max-width:100%!important}
+  .cert-in{color:#111!important}
+}
