@@ -185,6 +185,31 @@ const D={
   async t_students(){
     const [ps,en,pr,at]=await Promise.all([rpc("staff_students"),q("enrollments","select=*"),q("progress","select=student_id,lesson_id"),q("attempts","select=*")]);
     return ps.map(s=>({...s,created:s.created_at,enrollments:en.filter(e=>e.student_id===s.id).map(e=>({...e,expires:ms(e.expires_at)})),done:pr.filter(p=>p.student_id===s.id).length,attempts:at.filter(a=>a.student_id===s.id).map(a=>({...a,at:ms(a.at)}))}))},
+  async t_studentReport(sid){
+    const [ps,en,pr,at,cs,ls,qz,fl]=await Promise.all([
+      rpc("staff_students"),
+      q("enrollments","student_id="+eq(sid)+"&select=*"),
+      q("progress","student_id="+eq(sid)+"&select=*"),
+      q("attempts","student_id="+eq(sid)+"&select=*&order=at.desc"),
+      q("courses","select=id,title&order=ord.asc"),
+      q("lessons","select=id,course_id,title,ord&order=ord.asc"),
+      q("quizzes","select=id,title,lesson_id,course_id,pass_mark"),
+      rpc("staff_quiz_flags")
+    ]);
+    const s=(ps||[]).find(x=>x.id===sid)||{};
+    const passed=new Set();
+    (at||[]).forEach(a=>{const z=(qz||[]).find(x=>x.id===a.quiz_id);if(z&&z.pass_mark>0&&a.total>0&&a.score*100/a.total>=z.pass_mark&&z.lesson_id)passed.add(z.lesson_id)});
+    const doneL=new Set((pr||[]).map(x=>x.lesson_id));
+    const courses=(cs||[]).filter(c=>(ls||[]).some(l=>l.course_id===c.id)).map(c=>{
+      const lsn=(ls||[]).filter(l=>l.course_id===c.id);
+      const dn=lsn.filter(l=>doneL.has(l.id)||passed.has(l.id)).length;
+      return {id:c.id,title:c.title,total:lsn.length,done:dn,pct:lsn.length?Math.round(dn*100/lsn.length):0,enrolled:(en||[]).some(e=>e.course_id===c.id)};
+    });
+    const attempts=(at||[]).map(a=>{const z=(qz||[]).find(x=>x.id===a.quiz_id)||{};const pct=a.total?Math.round(a.score*100/a.total):0;return {title:z.title||"",score:a.score,total:a.total,pct,at:ms(a.at),pass:z.pass_mark>0&&a.total>0&&pct>=z.pass_mark}});
+    const timeline=[...(pr||[]).map(x=>({at:ms(x.at),label:"خلص درس: "+(((ls||[]).find(l=>l.id===x.lesson_id)||{}).title||"")})),...attempts.map(a=>({at:a.at,label:"كويز: "+a.title+" - "+a.score+"/"+a.total}))].sort((x,y)=>y.at-x.at).slice(0,15);
+    const flags=(fl||[]).filter(f=>f.student===s.name);
+    return {student:s,courses,attempts,timeline,flags};
+  },
   async t_questions(){return rpc("staff_questions")},
   async t_answer(id,text){await upd("questions","id="+eq(id),{answer:text})},
 
