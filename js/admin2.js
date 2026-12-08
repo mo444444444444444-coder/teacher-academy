@@ -29,10 +29,18 @@ XT.store=async(arg)=>{
 };
 XT.reports=async()=>{
   const a=await DB.t_analytics();
+  let rv={total:0,month:0,pending:0,count:0,monthly:[],courses:[],expiring:[]};
+  try{rv=await DB.t_revenue()}catch(e){}
+  const money=v=>Number(v||0).toLocaleString("ar-EG");
+  const revBlock=`<h3 style="margin:6px 0 8px">الإيرادات</h3>
+  <div class="grid g3"><div class="card stat"><b>${money(rv.total)}</b><span>إجمالي المحصل (جنيه)</span></div><div class="card stat"><b>${money(rv.month)}</b><span>الشهر ده</span></div><div class="card stat"><b>${money(rv.pending)}</b><span>معلق (لسه ما اتأكدش)</span></div></div>
+  ${(rv.courses||[]).length?`<div class="card" style="margin-top:12px"><h3>إيراد كل كورس</h3>${rv.courses.map(c=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1">${esc(c.title)}</span><span class="mini">${c.n} دفع</span><b>${money(c.v)}</b></div>`).join("")}</div>`:""}
+  ${(rv.monthly||[]).length?`<div class="card" style="margin-top:12px"><h3>كل شهر</h3>${rv.monthly.map(m=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1" dir="ltr">${esc(m.m)}</span><b>${money(m.v)}</b></div>`).join("")}</div>`:""}
+  ${(rv.expiring||[]).length?`<div class="card" style="margin-top:16px;border-color:var(--bad)"><h3>اشتراكات بتنتهي خلال 7 أيام (${rv.expiring.length})</h3>${rv.expiring.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line);gap:6px"><b style="flex:1">${esc(x.student)}</b><span class="mini">${esc(x.course)}</span><span class="pill bad">${fdate(x.until)}</span>${x.phone?`<a class="btn sm dark" target="_blank" rel="noopener" href="${wa(intl(x.phone),"اشتراكك في "+(x.course||"")+" قرب يخلص، تحب نجدد؟")}">تذكير</a>`:""}</div>`).join("")}</div>`:`<div class="card" style="margin-top:16px"><h3>اشتراكات بتنتهي خلال 7 أيام</h3><p class="mini" style="margin-top:6px">مفيش اشتراكات قربت تخلص.</p></div>`}`;
   const flags=await DB.staffQuizFlags();
   const bar=(v,m)=>`<div style="background:#ffffff14;border-radius:8px;height:10px;min-width:80px;flex:1"><div style="width:${m?Math.round(100*v/m):0}%;height:100%;border-radius:8px;background:var(--gold,#e8b84a)"></div></div>`;
   const mx=Math.max(1,...(a.courses||[]).map(c=>+c.enrolled));
-  return `<div class="grid g3"><div class="card stat"><b>${a.students}</b><span>إجمالي الطلاب</span></div><div class="card stat"><b>${a.new_7d}</b><span>جدد آخر 7 أيام</span></div><div class="card stat"><b>${a.active_7d}</b><span>نشطين آخر 7 أيام</span></div></div>
+  return `${revBlock}<div class="grid g3" style="margin-top:12px"><div class="card stat"><b>${a.students}</b><span>إجمالي الطلاب</span></div><div class="card stat"><b>${a.new_7d}</b><span>جدد آخر 7 أيام</span></div><div class="card stat"><b>${a.active_7d}</b><span>نشطين آخر 7 أيام</span></div></div>
   <div class="grid g3" style="margin-top:12px"><div class="card stat"><b>${a.pending_payments}</b><span>طلبات دفع معلقة</span></div><div class="card stat"><b>${a.new_orders}</b><span>طلبات متجر جديدة</span></div><div class="card stat"><b>${(a.courses||[]).length}</b><span>كورسات</span></div></div>
   <div class="card" style="margin-top:16px"><h3 style="margin-bottom:10px">المشتركين في كل كورس</h3>${(a.courses||[]).map(c=>`<div class="row" style="margin:8px 0"><span style="min-width:150px">${esc(c.title)}</span>${bar(+c.enrolled,mx)}<b>${c.enrolled}</b><span class="mini">${c.lessons} درس</span></div>`).join("")||`<div class="empty-state">لسه مفيش كورسات.</div>`}</div>
   <div class="card" style="margin-top:16px"><h3 style="margin-bottom:10px">أكتر الدروس مشاهدة</h3>${(a.lessons||[]).map(l=>`<div class="row" style="margin:6px 0"><span style="flex:1">${esc(l.title)} <span class="mini">(${esc(l.course)})</span></span><span class="pill">${l.views} مشاهدة</span><span class="pill ok">${l.done} خلصوه</span></div>`).join("")||`<div class="empty-state">لسه مفيش بيانات.</div>`}</div>
