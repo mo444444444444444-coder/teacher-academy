@@ -130,6 +130,7 @@ const D={
   async t_addTeacher(teacher,phone,brand){return await rpc("add_teacher",{p_teacher:teacher,p_phone:phone,p_brand:brand})},
   async t_setTeacherActive(id,active){return await rpc("set_teacher_active",{p_id:id,p_active:!!active})},
   async t_delTeacher(id){return await rpc("delete_teacher",{p_id:id})},
+  async createPlatform(brand,name){return await rpc("create_platform",{p_brand:brand,p_name:name})},
   async claimTeacher(){try{let ok=false;try{ok=!!(await rpc("claim_tenant"))}catch(e){ok=!!(await rpc("claim_teacher"))}if(ok)await loadProfile();return ok}catch(e){return false}},
   async logout(){try{if(SES)await raw("/auth/v1/logout",{method:"POST"})}catch(e){}saveS(null);P=null;TEACH=false;loaded=true},
   async rotateToken(){const t=await rpc("rotate_parent_token");if(P)P.parent_token=t;return t},
