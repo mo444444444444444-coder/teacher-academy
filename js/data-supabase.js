@@ -182,6 +182,10 @@ const D={
     const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",rows=[];
     for(let i=0;i<n;i++){const u=new Uint8Array(8);crypto.getRandomValues(u);let s="";for(let k=0;k<8;k++)s+=a[u[k]%a.length];rows.push({code:s.slice(0,4)+"-"+s.slice(4),course_id:cid})}
     const r=await ins("codes",rows);return r.map(k=>({...k,used_by:null,created:ms(k.created_at)}))},
+  async t_makeCoupon(code,course,percent,max,expires){return rpc("t_make_coupon",{p_code:code,p_course:course||null,p_percent:percent,p_max:max,p_expires:expires||null})},
+  async t_coupons(){return rpc("t_coupons")},
+  async t_delCoupon(id){return rpc("t_del_coupon",{p_id:id})},
+  async couponCheck(code,course){try{return await rpc("coupon_check",{p_code:code,p_course:course})}catch(e){return null}},
   async t_codes(){return (await q("codes","select=*&order=created_at.desc")).map(k=>({...k,created:ms(k.created_at)}))},
   async t_students(){
     const [ps,en,pr,at,qz]=await Promise.all([rpc("staff_students"),q("enrollments","select=*"),q("progress","select=student_id,lesson_id"),q("attempts","select=*"),q("quizzes","select=id,lesson_id,pass_mark")]);
