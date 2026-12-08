@@ -551,7 +551,8 @@ async function startPlatform(){
     const ph=document.getElementById("sp_ph").value.trim(),pw=document.getElementById("sp_pw").value;
     const em=document.getElementById("sp_em");
     try{
-      await DB.signup({name:nm,phone:ph,password:pw});
+      try{await DB.signup({name:nm,phone:ph,password:pw})}
+      catch(su){ if(!/already|مسجل|موجود|registered/i.test(String(su))) throw su; await DB.login({phone:ph,password:pw}); }
       const slug=await DB.createPlatform(brand,nm);
       if(!slug) throw "حصلت مشكلة في إنشاء المنصة، جرب تاني";
       try{localStorage.setItem("tenant_slug",slug)}catch(x){}
