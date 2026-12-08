@@ -152,6 +152,8 @@ async function courses(){
 async function course(id){
   const [c,ls,en,pr,qs,hws]=await Promise.all([DB.course(id),DB.lessons(id),me?DB.enrolled(me.id,id):false,me?DB.progress(me.id):[],DB.quizzesForCourse(id),DB.homeworkFor(id)]);
   if(!c) return notFound();
+  const cpg=(me&&en)?await DB.courseProgress(id):null;
+  const lockOf=lid=>cpg?((cpg.lessons||[]).find(x=>x.id===lid)||{}):{};
   const can=l=>en||l.free||DB.isStaff();
   let payBlock="";
   if(me&&!en&&!DB.isStaff()&&!c.is_free){const mp=(await DB.myPayments()).filter(x=>x.course_id===id);const pend=mp.find(x=>x.status==="pending"),rej=mp.find(x=>x.status==="rejected");
@@ -160,17 +162,18 @@ async function course(id){
   const doneN=ls.filter(l=>pr.some(p=>p.lesson_id===l.id)).length;
   shell(`<main class="page"><div class="wrap"><div class="crumb"><a href="#/courses">الكورسات</a> / ${esc(c.title)}</div>
    <h1 class="pt">${esc(c.title)}</h1><p style="color:var(--mute);margin-bottom:8px">${esc(c.desc)}</p>${priceBadge(c)}
-   ${me&&en?`<div class="card" style="margin-bottom:16px"><div class="row"><b>تقدمك</b><span class="sp"></span><span class="mini">${doneN} من ${ls.length} درس</span></div><div class="bar" style="margin-top:8px"><i style="width:${ls.length?Math.round(doneN/ls.length*100):0}%"></i></div></div>`:""}
+   ${me&&en?`<div class="card" style="margin-bottom:16px"><div class="row"><b>تقدمك</b><span class="sp"></span><span class="mini">${cpg?cpg.done:doneN} من ${ls.length} درس - ${cpg?cpg.pct:(ls.length?Math.round(doneN/ls.length*100):0)}%</span></div><div class="bar" style="margin-top:8px"><i style="width:${cpg?cpg.pct:(ls.length?Math.round(doneN/ls.length*100):0)}%"></i></div></div>`:""}
    ${me&&en&&ls.length&&doneN===ls.length?`<div class="card" style="margin-bottom:16px;border-color:var(--ok)"><div class="row"><b>مبروك! خلصت الكورس</b><span class="sp"></span><a class="btn sm" href="#/certificate/${id}">احصل على الشهادة</a></div></div>`:""}
    ${!en&&!DB.isStaff()?`<div class="card" style="margin-bottom:16px;border-color:var(--gold)"><h3>فعّل الكورس بكود الاشتراك</h3>
      ${me?`<form id="rf" class="row" style="margin-top:10px"><input class="inp sp" id="code" dir="ltr" placeholder="XXXX-XXXX" style="text-transform:uppercase;min-width:160px"><button class="btn">تفعيل</button></form><div id="rm"></div>`
      :`<p class="mini" style="margin:6px 0 10px">سجل دخول الأول علشان تفعّل الكود. أول درس مجاني للتجربة.</p><a class="btn" href="#/login">تسجيل الدخول</a>`}</div>`:""}
    ${payBlock}
-   <div class="lesson-list">${ls.map((l,i)=>{const d=pr.some(p=>p.lesson_id===l.id);return `<a class="lrow ${d?"done":""}" href="${can(l)?"#/lesson/"+l.id:"javascript:void 0"}" data-lock="${can(l)?0:1}"><span class="n">${d?"":i+1}</span><span class="t">${esc(l.title)}</span>${l.free&&!en?`<span class="pill ok">مجاني</span>`:""}${can(l)?"":`<span class="lock"></span>`}</a>`}).join("")||`<div class="empty-state">الدروس لسه هتتضاف.</div>`}</div>
+   <div class="lesson-list">${ls.map((l,i)=>{const d=pr.some(p=>p.lesson_id===l.id);const lp=lockOf(l.id);const open=can(l)&&!lp.locked;const best=lp.quiz_best||0;
+   return `<a class="lrow ${d?"done":""}" href="${open?"#/lesson/"+l.id:"javascript:void 0"}" data-lock="${open?0:1}" data-need="${esc(lp.locked?(lp.need||""):"")}"><span class="n">${d?"&#10003;":i+1}</span><span class="t">${esc(l.title)}</span>${best?`<span class="pill ${best>=50?"ok":"gold"}">${best}%</span>`:""}${l.free&&!en?`<span class="pill ok">مجاني</span>`:""}${open?"":`<span class="lock"></span>`}</a>`}).join("")||`<div class="empty-state">الدروس لسه هتتضاف.</div>`}</div>
    ${qs.length?`<h2 style="margin:26px 0 10px;font-size:22px">الكويزات</h2><div class="lesson-list">${qs.map(q=>`<a class="lrow" href="${en||DB.isStaff()?"#/quiz/"+q.id:"javascript:void 0"}" data-lock="${en||DB.isStaff()?0:1}"><span class="n">?</span><span class="t">${esc(q.title)}</span><span class="pill">${q.questions.length} أسئلة</span>${en||DB.isTeacher()?"":`<span class="lock"></span>`}</a>`).join("")}</div>`:""}
 ${hws.length&&(en||DB.isStaff())?`<h2 style="margin:26px 0 10px;font-size:22px">الواجبات</h2><div class="lesson-list">${hws.map(h=>`<a class="lrow" href="#/homework/${h.id}"><span class="n"></span><span class="t">${esc(h.title)}</span>${h.due?`<span class="pill gold">آخر ميعاد ${esc(h.due)}</span>`:""}</a>`).join("")}</div>`:""}
   </div></main>${footer()}`,"courses");
-  document.querySelectorAll('[data-lock="1"]').forEach(a=>a.onclick=()=>toast("فعّل الكورس بالكود الأول "));
+  document.querySelectorAll('[data-lock="1"]').forEach(a=>a.onclick=()=>{const n=a.dataset.need;toast(n?`لازم تنجح في كويز درس «${n}» الأول`:"فعّل الكورس بالكود الأول ")});
   const pf=document.getElementById("pf"); if(pf) pf.onsubmit=async e=>{e.preventDefault();try{await DB.requestPayment(id,document.getElementById("pref").value,document.getElementById("pamt").value,document.getElementById("pnote").value);toast("اتبعت طلب التفعيل");course(id)}catch(x){document.getElementById("pm").innerHTML=`<div class="err">${esc(String(x))}</div>`}};
   const rf=document.getElementById("rf"); if(rf) rf.onsubmit=async e=>{e.preventDefault();try{await DB.redeem(me.id,document.getElementById("code").value);toast("تم تفعيل الكورس ");course(id)}catch(x){document.getElementById("rm").innerHTML=`<div class="err">${esc(x)}</div>`}};
 }
@@ -229,11 +232,13 @@ async function quiz(id){
     const g=document.getElementById("go"); if(g) g.onclick=async()=>{g.disabled=true;try{run(await DB.startQuiz(id))}catch(x){g.disabled=false;document.getElementById("qe").innerHTML=`<div class="err">${esc(String(x))}</div>`}};
   };
   const run=st=>{
-    const qs=st.questions,ans=new Array(qs.length).fill(-1);let tm=null,sent=false;
+    const qs=st.questions,ans=new Array(qs.length).fill(-1);let tm=null,sent=false,away=0;
+    const onHide=()=>{if(document.hidden&&!sent){away++;DB.quizAway(st.session_id)}};
+    document.addEventListener("visibilitychange",onHide);
     const end=st.minutes?st.started_at+(Date.now()-st.now>5000?0:0)+st.minutes*60000:0;
     const skew=st.now-Date.now();const deadline=st.minutes?st.started_at+st.minutes*60000-skew:0;
-    const finish=async()=>{if(sent)return;sent=true;clearInterval(tm);
-      try{const r=await DB.submitQuiz(st.session_id,ans);result(st,qs,ans,r)}catch(x){page(`<div class="err">${esc(String(x))}</div><a class="btn" href="#/course/${info.course_id}">رجوع</a>`)}};
+    const finish=async()=>{if(sent)return;sent=true;clearInterval(tm);document.removeEventListener("visibilitychange",onHide);
+      try{const r=await DB.submitQuiz(st.session_id,ans);result(st,qs,ans,r,away)}catch(x){page(`<div class="err">${esc(String(x))}</div><a class="btn" href="#/course/${info.course_id}">رجوع</a>`)}};
     const render=()=>{
       const rem=deadline?Math.max(0,Math.round((deadline-Date.now())/1000)):0;
       shell(`<main class="page"><div class="wrap" style="max-width:720px">${back}<h1 class="pt">${esc(st.title)}</h1>
@@ -245,8 +250,9 @@ async function quiz(id){
       if(deadline&&!tm)tm=setInterval(()=>{const r=Math.round((deadline-Date.now())/1000),e=document.getElementById("tl");if(!e){clearInterval(tm);tm=null;return}e.textContent=Math.floor(Math.max(r,0)/60)+":"+String(Math.max(r,0)%60).padStart(2,"0");if(r<=0){toast("انتهى الوقت");finish()}},1000);
     };render();
   };
-  const result=(st,qs,ans,r)=>{
+  const result=(st,qs,ans,r,away)=>{away=away||0;
     shell(`<main class="page"><div class="wrap" style="max-width:720px">${back}<h1 class="pt">${esc(st.title)}</h1>
+    ${away>0?`<div class="card" style="border-color:var(--bad);margin-top:10px"><p class="mini">خرجت من صفحة الكويز ${away} مرة، وده اتسجل عند المدرس.</p></div>`:""}
     <div class="card" style="text-align:center;margin:14px 0"><div class="score">${r.score} / ${r.total}</div>${r.pass_mark?`<p><b class="${r.passed?"okmsg":"err"}" style="display:inline-block;padding:4px 14px">${r.passed?"نجحت":"لسه ما وصلتش لدرجة النجاح ("+r.pass_mark+"%)"}</b></p>`:`<p>${r.score===r.total?"ممتاز! ":r.score>=r.total/2?"كويس، راجع الغلطات ":"محتاج مراجعة، شوف الدرس تاني "}</p>`}<div class="bar" style="margin-top:10px"><i style="width:${Math.round(r.score/Math.max(r.total,1)*100)}%"></i></div></div>
     ${qs.map((x,i)=>{const rv=r.review[i]||{};return `<div class="card quiz-q"><h4>${i+1}. ${esc(x.q)}</h4>${x.options.map((op,j)=>`<button class="opt ${j===rv.correct?"right":ans[i]===j?"wrong":""}" disabled>${esc(op)}</button>`).join("")}${rv.explanation?`<p class="mini" style="margin-top:8px">${esc(rv.explanation)}</p>`:""}</div>`}).join("")}
     <div class="row"><button class="btn" id="again">محاولة جديدة</button><a class="btn ghost" href="#/course/${info.course_id}">رجوع</a></div></div></main>${footer()}`,"courses");
