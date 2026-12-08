@@ -364,7 +364,7 @@ async function teacher(tab,arg){
   if(tab==="home"&&DB.role()==="owner"||tab==="home"&&DB.role()==="assistant"){
     const [st,qs,codes]=await Promise.all([DB.t_students(),DB.t_questions(),DB.t_codes()]);
     let lessons=0;for(const c of cs) lessons+=(await DB.lessons(c.id)).length;
-    const site=location.origin+location.pathname;
+    const site=location.origin+location.pathname+"?t="+encodeURIComponent(DB.tenantSlug()||"");
     const shared=localStorage.getItem(C.STORAGE_KEY+"_shared")==="1";
     const steps=[
       {done:cs.length>0,t:"ضيف أول كورس",h:"من تبويب الكورسات والدروس. اسم الكورس والسعر، وبس.",href:"#/teacher/courses"},
