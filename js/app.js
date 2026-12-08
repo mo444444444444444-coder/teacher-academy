@@ -406,9 +406,23 @@ async function teacher(tab,arg){
     <div class="scroll-x"><table class="t"><tr><th>الكود</th><th>الكورس</th><th>الحالة</th></tr>${codes.slice().reverse().map(k=>`<tr><td><span class="codebox">${k.code}</span></td><td>${esc((cs.find(c=>c.id===k.course_id)||{}).title||"")}</td><td>${k.used_by?`<span class="pill bad">مستخدم</span>`:`<span class="pill ok">متاح</span>`}</td></tr>`).join("")||`<tr><td colspan="3" class="empty-state">لسه مفيش أكواد.</td></tr>`}</table></div>
     <div class="row" style="margin-top:12px"><button class="btn sm ghost" id="cpa">نسخ الأكواد المتاحة</button></div>`;
   }
-  if(tab==="students"){
+  if(tab==="students"&&arg){
+    const r=await DB.t_studentReport(arg);const s=r.student||{};
+    const avg=r.attempts.length?Math.round(r.attempts.reduce((t,x)=>t+x.pct,0)/r.attempts.length):0;
+    const doneAll=r.courses.reduce((t,c)=>t+c.done,0);
+    const awayAll=r.flags.reduce((t,f)=>t+f.away,0);
+    body=`<div class="card"><div class="row" style="flex-wrap:wrap;gap:8px"><a class="btn sm ghost" href="#/teacher/students">رجوع للطلاب</a><span class="sp"></span>${s.phone?`<a class="btn sm" target="_blank" rel="noopener" href="${wa(intl(s.phone),"أهلاً "+(s.name||"")+"، معاك "+C.TEACHER_NAME+" من "+C.BRAND)}">واتساب</a>`:""}</div><h3 style="margin:12px 0 2px">${esc(s.name||"")}</h3><p class="mini" dir="ltr">${esc(s.phone||"")}</p></div>
+    <div class="grid g3" style="margin-top:12px"><div class="card stat"><b>${doneAll}</b><span>درس خلصه</span></div><div class="card stat"><b>${avg}%</b><span>متوسط الكويزات</span></div><div class="card stat"><b>${r.attempts.length}</b><span>محاولة كويز</span></div></div>
+    ${awayAll?`<div class="card" style="margin-top:12px;border-color:var(--bad)"><b>خرج من صفحة الكويز ${awayAll} مرة</b><p class="mini" style="margin-top:4px">${r.flags.map(f=>esc(f.quiz)+" ("+f.away+")").join(" · ")}</p></div>`:""}
+    <h3 style="margin:18px 0 8px">تقدمه في الكورسات</h3>
+    ${r.courses.map(c=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:6px;flex-wrap:wrap"><b style="flex:1">${esc(c.title)}</b><span class="mini">${c.done} من ${c.total}</span><span class="pill ${c.pct>=50?"ok":"gold"}">${c.pct}%</span></div><div class="bar" style="margin-top:8px"><i style="width:${c.pct}%"></i></div>${c.enrolled?"":`<p class="mini" style="margin-top:6px">مش مفعّل الكورس بكود</p>`}</div>`).join("")||`<div class="empty-state">مفيش كورسات.</div>`}
+    <h3 style="margin:18px 0 8px">نتايج الكويزات</h3>
+    ${r.attempts.map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);gap:6px"><span style="flex:1">${esc(x.title)}</span><span class="mini">${fdate(x.at)}</span><span class="pill ${x.pass?"ok":"bad"}">${x.score}/${x.total}</span></div>`).join("")||`<p class="mini">لسه ماعملش كويزات.</p>`}
+    <h3 style="margin:18px 0 8px">آخر نشاط</h3>
+    ${r.timeline.map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);gap:6px"><span style="flex:1">${esc(x.label)}</span><span class="mini">${fdate(x.at)}</span></div>`).join("")||`<p class="mini">مفيش نشاط مسجل.</p>`}`;
+  } else if(tab==="students"){
     const st=await DB.t_students();
-    body=`<div class="scroll-x"><table class="t"><tr><th>الاسم</th><th>الموبايل</th><th>دروس خلصها</th><th>متوسط الكويزات</th><th>واتساب</th></tr>${st.map(s=>{const a=s.attempts;const avg=a.length?Math.round(a.reduce((t,x)=>t+x.score/x.total,0)/a.length*100)+"%":"-";return `<tr><td>${esc(s.name)}</td><td dir="ltr">${esc(s.phone)}</td><td>${s.done}</td><td>${avg}</td><td><a class="btn sm" target="_blank" rel="noopener" href="${wa(intl(s.phone),"أهلاً "+s.name+"، معاك "+C.TEACHER_NAME+" من "+C.BRAND)}"></a></td></tr>`}).join("")||`<tr><td colspan="5" class="empty-state">مفيش طلاب لسه.</td></tr>`}</table></div>`;
+    body=`<div class="scroll-x"><table class="t"><tr><th>الاسم</th><th>الموبايل</th><th>دروس خلصها</th><th>متوسط الكويزات</th><th>تقرير</th></tr>${st.map(s=>{const a=s.attempts;const avg=a.length?Math.round(a.reduce((t,x)=>t+x.score/x.total,0)/a.length*100)+"%":"-";return `<tr><td>${esc(s.name)}</td><td dir="ltr">${esc(s.phone)}</td><td>${s.done}</td><td>${avg}</td><td><a class="btn sm ghost" href="#/teacher/students/${s.id}">تقرير</a></td></tr>`}).join("")||`<tr><td colspan="5" class="empty-state">مفيش طلاب لسه.</td></tr>`}</table></div>`;
   }
   if(tab==="questions"){
     const qs=(await DB.t_questions()).slice().reverse();
