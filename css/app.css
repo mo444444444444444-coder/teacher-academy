@@ -116,7 +116,8 @@ textarea.inp{min-height:96px;resize:vertical}
 table.t{width:100%;border-collapse:collapse;font-size:15px;background:var(--surface);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 table.t th,table.t td{padding:11px 13px;text-align:right;border-bottom:1px solid var(--line)}
 table.t th{background:var(--surface2);color:var(--gold);font-size:14px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;overflow-x:visible;margin-bottom:20px;padding-bottom:4px}
+.tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;margin-bottom:20px;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to left,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);-webkit-mask-image:linear-gradient(to left,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%)}
+.tabs::-webkit-scrollbar{display:none}
 .tabs a{padding:9px 18px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-weight:700;white-space:nowrap;font-size:15px;color:var(--mute);transition:.2s}
 .tabs a:hover{color:var(--head);border-color:var(--line2)}
 .tabs a.on{background:linear-gradient(135deg,var(--goldl),var(--gold));color:#1a1203;border-color:transparent}
