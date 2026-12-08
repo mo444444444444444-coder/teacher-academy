@@ -307,4 +307,6 @@ a.card.course:hover .thumb svg{transform:scale(1.12)}.course .thumb svg{transiti
   .page{padding:0!important}
   .cert{box-shadow:none!important;border:2px solid #111!important;margin:0 auto!important;max-width:100%!important}
   .cert-in{color:#111!important}
+  .cert .row{display:flex!important}
+  .cert .row img{display:block!important}
 }
