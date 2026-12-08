@@ -298,6 +298,7 @@ const D={
   async t_orders(){return rpc("staff_orders")},
   async t_setOrder(id,status){return rpc("set_order_status",{p_id:id,p_status:status})},
   async t_analytics(){return rpc("staff_analytics")},
+  async t_revenue(){return rpc("staff_revenue")},
   async uploadFile(bucket,folder,file){
     if(file.size>10*1024*1024) throw "الملف أكبر من 10 ميجا";
     const safe=(file.name||"file").replace(/[^A-Za-z0-9._-]/g,"_").slice(-60),path=folder+"/"+Date.now()+"-"+safe;
