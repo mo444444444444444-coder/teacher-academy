@@ -269,6 +269,10 @@ const D={
     const ex=await q("submissions","student_id="+eq(sid)+"&homework_id="+eq(hid)+"&select=id");
     if(ex[0]) await upd("submissions","id="+eq(ex[0].id),Object.assign({text,at:new Date().toISOString()},file_path?{file_path}:{}));
     else await ins("submissions",Object.assign({student_id:sid,homework_id:hid,text},file_path?{file_path}:{}),"return=minimal")},
+  async myGraded(sid){
+    const [ss,hs]=await Promise.all([q("submissions","student_id="+eq(sid)+"&grade=not.is.null&select=*&order=at.desc"),q("homework","select=id,title,course_id")]);
+    return ss.map(x=>{const h=hs.find(y=>y.id===x.homework_id)||{};return {...x,at:ms(x.at),hw:h.title||"",course_id:h.course_id||""}});
+  },
   async mySubmission(sid,hid){const r=await q("submissions","student_id="+eq(sid)+"&homework_id="+eq(hid)+"&select=*");return r[0]?{...r[0],at:ms(r[0].at)}:undefined},
   async t_submissions(){
     const [ss,ps,hs]=await Promise.all([q("submissions","select=*&order=at.asc"),q("profiles","select=id,name,phone"),q("homework","select=id,title")]);
