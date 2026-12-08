@@ -27,12 +27,30 @@ XT.store=async(arg)=>{
   <h3 style="margin-bottom:8px">المنتجات (${ps.length})</h3>${ps.map(p=>`<div class="q-item"><div class="row"><b>${esc(p.title)}</b><span class="mini">${esc(p.price||"")}</span>${p.active===false?`<span class="pill bad">مخفي</span>`:""}<span class="sp"></span><a class="btn sm ghost" href="#/teacher/store/${p.id}">تعديل</a><button class="btn sm red" data-dp="${p.id}">حذف</button></div></div>`).join("")||`<div class="empty-state">مفيش منتجات.</div>`}
   <h3 style="margin:18px 0 8px">الطلبات (${os.length})</h3>${os.map(o=>`<div class="q-item"><div class="row" style="flex-wrap:wrap"><b>${esc(o.product||"")}</b><span>${esc(o.student||"")}</span><span class="mini" dir="ltr">${esc(o.phone||"")}</span><span class="pill">${OST[o.status]||o.status}</span><span class="sp"></span><select class="inp" data-os="${o.id}" style="width:auto">${Object.keys(OST).map(k=>`<option value="${k}" ${k===o.status?"selected":""}>${OST[k]}</option>`).join("")}</select>${o.phone?`<a class="btn sm dark" target="_blank" rel="noopener" href="${wa(o.phone.replace(/^0/,"20"),"بخصوص طلبك: "+(o.product||""))}">واتساب</a>`:""}</div>${o.address?`<p class="mini" style="margin-top:6px">العنوان: ${esc(o.address)}</p>`:""}${o.note?`<p class="mini">${esc(o.note)}</p>`:""}</div>`).join("")||`<div class="empty-state">مفيش طلبات.</div>`}`;
 };
+
+XT.revCSV=async()=>{
+  try{
+    const ps=await DB.t_payments();
+    if(!ps.length){toast("مفيش مدفوعات تتصدر");return}
+    const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+    const st={pending:"معلق",approved:"مقبول",rejected:"مرفوض"};
+    const rows=[["التاريخ","الطالب","الموبايل","الكورس","المبلغ (جنيه)","الحالة","المرجع","ملاحظة"]];
+    for(const x of ps) rows.push([x.at?new Date(+x.at).toISOString().slice(0,10):"",x.student,x.phone,x.course,x.amount,st[x.status]||x.status,x.reference,x.note]);
+    const total=ps.filter(x=>x.status==="approved").reduce((t,x)=>t+Number(x.amount||0),0);
+    rows.push([]);rows.push(["الإجمالي المحصل","","","",total,"","",""]);
+    const csv="\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n");
+    const u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    const a=document.createElement("a");a.href=u;a.download="revenue.csv";a.click();URL.revokeObjectURL(u);
+    toast("اتنزل ملف الإيرادات ("+ps.length+" عملية)");
+  }catch(e){toast("مش قادر أصدّر: "+(e.message||e))}
+};
+
 XT.reports=async()=>{
   const a=await DB.t_analytics();
   let rv={total:0,month:0,pending:0,count:0,monthly:[],courses:[],expiring:[]};
   try{rv=await DB.t_revenue()}catch(e){}
   const money=v=>Number(v||0).toLocaleString("ar-EG");
-  const revBlock=`<h3 style="margin:6px 0 8px">الإيرادات</h3>
+  const revBlock=`<div class="row" style="margin:6px 0 8px"><h3 style="margin:0">الإيرادات</h3><span class="sp"></span><button class="btn sm ghost" onclick="XT.revCSV()">تصدير CSV</button></div>
   <div class="grid g3"><div class="card stat"><b>${money(rv.total)}</b><span>إجمالي المحصل (جنيه)</span></div><div class="card stat"><b>${money(rv.month)}</b><span>الشهر ده</span></div><div class="card stat"><b>${money(rv.pending)}</b><span>معلق (لسه ما اتأكدش)</span></div></div>
   ${(rv.courses||[]).length?`<div class="card" style="margin-top:12px"><h3>إيراد كل كورس</h3>${rv.courses.map(c=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1">${esc(c.title)}</span><span class="mini">${c.n} دفع</span><b>${money(c.v)}</b></div>`).join("")}</div>`:""}
   ${(rv.monthly||[]).length?`<div class="card" style="margin-top:12px"><h3>كل شهر</h3>${rv.monthly.map(m=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1" dir="ltr">${esc(m.m)}</span><b>${money(m.v)}</b></div>`).join("")}</div>`:""}
