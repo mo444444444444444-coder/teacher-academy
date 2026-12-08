@@ -532,12 +532,40 @@ async function startPage(){
 
 function notFound(){shell(`<main class="page"><div class="wrap"><div class="card empty-state"><h2>الصفحة مش موجودة</h2><br><a class="btn" href="#/">الرئيسية</a></div></div></main>`,"")}
 
+async function startPlatform(){
+  shell(`<main class="page"><div class="wrap"><div class="form card"><h1 class="pt" style="text-align:center">اعمل منصتك</h1>
+  <p class="crumb" style="text-align:center">دقيقة واحدة: اسم المنصة، اسمك، رقمك، وباسورد. وهتلاقي منصة كاملة بلينك خاص بيك.</p>
+  <form id="spf">
+    <label class="f">اسم المنصة (اللي الطلبة هيشوفوه)</label><input class="inp" id="sp_brand" placeholder="مثال: أكاديمية النور" required>
+    <label class="f">اسمك كمدرس</label><input class="inp" id="sp_name" required>
+    <label class="f">رقم الموبايل</label><input class="inp" id="sp_ph" inputmode="numeric" dir="ltr" required>
+    <label class="f">الباسورد (6 حروف أو أرقام على الأقل)</label><input class="inp" id="sp_pw" type="password" dir="ltr" required>
+    <div id="sp_em"></div>
+    <button class="btn" style="width:100%;margin-top:14px">إنشاء المنصة</button>
+  </form>
+  <p class="mini" style="text-align:center;margin-top:12px">مجاني بالكامل: مفيش دفع ولا كارت. اللينك بيبقى بتاعك انت لوحدك.</p>
+  </div></div></main>`,"me");
+  document.getElementById("spf").onsubmit=async e=>{
+    e.preventDefault();const btn=e.target.querySelector("button");btn.disabled=true;
+    const brand=document.getElementById("sp_brand").value.trim(),nm=document.getElementById("sp_name").value.trim();
+    const ph=document.getElementById("sp_ph").value.trim(),pw=document.getElementById("sp_pw").value;
+    const em=document.getElementById("sp_em");
+    try{
+      await DB.signup({name:nm,phone:ph,password:pw});
+      const slug=await DB.createPlatform(brand,nm);
+      if(!slug) throw "حصلت مشكلة في إنشاء المنصة، جرب تاني";
+      try{localStorage.setItem("tenant_slug",slug)}catch(x){}
+      location.replace(location.pathname+"?t="+encodeURIComponent(slug)+"#/teacher");
+    }catch(x){em.innerHTML=`<div class="err">${esc(String(x&&x.message?x.message:x))}</div>`;btn.disabled=false}
+  };
+}
+
 async function route(){
   if(window.DB&&DB.needsLink&&DB.needsLink()){
     const hh=location.hash||"#/";
-    const loginish=/^#\/(login|student-login|teacher-login|teacher-signup)/.test(hh);
+    const loginish=/^#\/(login|student-login|teacher-login|teacher-signup|start)/.test(hh);
     if(!loginish){
-      document.getElementById("app").innerHTML=`<div class="wrap" style="padding:48px 16px"><div class="card" style="text-align:center"><h2 style="margin-bottom:10px">افتح لينك المنصة</h2><p class="mini" style="line-height:1.9">الصفحة دي شغالة على لينك كل مدرس لوحده.<br>افتح اللينك اللي المدرس بعته لك (اللي فيه <b dir="ltr">?t=</b>)، وهتلاقي الكورسات والاسم واللوجو بتاعه.</p><a class="btn" href="#/login" style="margin-top:14px;display:inline-block">دخول بحسابي</a></div></div>`;
+      document.getElementById("app").innerHTML=`<div class="wrap" style="padding:48px 16px"><div class="card" style="text-align:center"><h2 style="margin-bottom:10px">افتح لينك المنصة</h2><p class="mini" style="line-height:1.9">الصفحة دي شغالة على لينك كل مدرس لوحده.<br>افتح اللينك اللي المدرس بعته لك (اللي فيه <b dir="ltr">?t=</b>)، وهتلاقي الكورسات والاسم واللوجو بتاعه.</p><a class="btn" href="#/login" style="margin-top:14px;display:inline-block">دخول بحسابي</a><a class="btn ghost" href="#/start" style="margin-top:10px;display:block">اعمل منصتك انت كمان (مجاني)</a></div></div>`;
       return;
     }
   }
@@ -555,6 +583,7 @@ async function route(){
     if(p==="login") return authPage("login");
     if(p==="signup") return authPage("signup");
     if(p==="teacher-login") return teacherLogin();
+    if(p==="start") return startPlatform();
     if(p==="teacher-signup"){
       const ci=await DB.catalogInfo();
       if(ci&&ci.has_owner){toast("المنصة دي ليها مدرس بالفعل، سجل دخول");location.hash="#/teacher-login";return}
