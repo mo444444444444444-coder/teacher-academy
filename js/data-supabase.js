@@ -211,7 +211,9 @@ const D={
       return {id:c.id,title:c.title,total:lsn.length,done:dn,pct:lsn.length?Math.round(dn*100/lsn.length):0,enrolled:(en||[]).some(e=>e.course_id===c.id)};
     });
     const attempts=(at||[]).map(a=>{const z=(qz||[]).find(x=>x.id===a.quiz_id)||{};const pct=a.total?Math.round(a.score*100/a.total):0;return {title:z.title||"",score:a.score,total:a.total,pct,at:ms(a.at),pass:z.pass_mark>0&&a.total>0&&pct>=z.pass_mark}});
-    const timeline=[...(pr||[]).map(x=>({at:ms(x.at),label:"خلص درس: "+(((ls||[]).find(l=>l.id===x.lesson_id)||{}).title||"")})),...attempts.map(a=>({at:a.at,label:"كويز: "+a.title+" - "+a.score+"/"+a.total}))].sort((x,y)=>y.at-x.at).slice(0,15);
+    const passedAt=[];
+    (at||[]).forEach(a=>{const z=(qz||[]).find(x=>x.id===a.quiz_id);if(z&&z.pass_mark>0&&a.total>0&&a.score*100/a.total>=z.pass_mark&&z.lesson_id&&!doneL.has(z.lesson_id))passedAt.push({at:ms(a.at),label:"خلص درس: "+(((ls||[]).find(l=>l.id===z.lesson_id)||{}).title||"")+" (نجح في الكويز)"})});
+    const timeline=[...(pr||[]).map(x=>({at:ms(x.at),label:"خلص درس: "+(((ls||[]).find(l=>l.id===x.lesson_id)||{}).title||"")})),...passedAt,...attempts.map(a=>({at:a.at,label:"كويز: "+a.title+" - "+a.score+"/"+a.total}))].sort((x,y)=>y.at-x.at).slice(0,20);
     const flags=(fl||[]).filter(f=>f.student===s.name);
     return {student:s,courses,attempts,timeline,flags};
   },
