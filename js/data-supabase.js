@@ -306,6 +306,7 @@ const D={
   async t_bundles(){return rpc("t_bundles")},
   async t_saveBundle(p){return rpc("t_save_bundle",{p})},
   async t_delBundle(id){return rpc("t_del_bundle",{p_id:id})},
+  async search(q){return rpc("public_search",{p_slug:TENANT,p_q:q})},
   async publicBundles(){try{return (await rpc("public_bundles",{p_slug:TENANT}))||[]}catch(e){return []}},
   async requestBundlePayment(b,ref,amount,note){return rpc("request_bundle_payment",{p_bundle:b,p_reference:ref,p_amount:amount,p_note:note})},
   async uploadFile(bucket,folder,file){
