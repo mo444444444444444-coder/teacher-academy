@@ -155,8 +155,24 @@ async function courses(){
      :`<a class="btn sm" href="#/login" style="margin-top:8px">سجل دخول واطلبها</a>`}
   </div>`).join("")}</div>`:"";
   shell(`<main class="page"><div class="wrap"><h1 class="pt">الكورسات</h1><div class="crumb">اختار الكورس اللي عايزه</div>${demoNote()}${hasDemo?`<div class="note">الكورسات اللي تحت تجريبية للعرض، وهتتشال لوحدها أول ما حساب المدرس يتعمل.</div>`:""}${subs.length>1?`<div class="tabs"><a href="#/courses" class="${subj?"":"on"}">الكل</a>${subs.map(x=>`<a href="#/courses?s=${encodeURIComponent(x)}" class="${x===subj?"on":""}">${esc(x)}</a>`).join("")}</div>`:""}
+  <form id="csf" class="row" style="gap:8px;margin-bottom:14px"><input class="inp sp" id="csq" placeholder="ابحث عن كورس أو درس" aria-label="بحث"><button class="btn sm">بحث</button></form>
   ${bunBlock}<div class="grid g3">${cs.map(courseCard).join("")||`<div class="empty-state">لسه مفيش كورسات.</div>`}</div></div></main>${footer()}`,"courses");
+  const csf=document.getElementById("csf");if(csf)csf.onsubmit=e=>{e.preventDefault();const v=document.getElementById("csq").value.trim();if(v.length>1)location.hash="#/search?q="+encodeURIComponent(v)};
   document.querySelectorAll("form[data-bundle]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const m=f.querySelector("[data-msg]");try{await DB.requestBundlePayment(f.dataset.bundle,f.querySelector("[data-ref]").value,f.querySelector("[data-amt]").value,"طلب حزمة");m.innerHTML=`<div class="okmsg">اتبعت الطلب، مستني تأكيد المدرس.</div>`;toast("اتبعت طلب الحزمة")}catch(x){m.innerHTML=`<div class="err">${esc(String(x))}</div>`}});
+}
+
+async function searchPage(){
+  const q=decodeURIComponent((location.hash.split("?q=")[1]||"")).trim();
+  let r={courses:[],lessons:[]};
+  if(q.length>1){try{r=await DB.search(q)}catch(e){}}
+  const tot=(r.courses||[]).length+(r.lessons||[]).length;
+  shell(`<main class="page"><div class="wrap"><h1 class="pt">بحث</h1>
+  <form id="sf" class="row" style="gap:8px;margin-bottom:16px"><input class="inp sp" id="sq2" value="${esc(q)}" placeholder="اكتب اسم كورس أو درس" autofocus><button class="btn">ابحث</button></form>
+  ${q.length<2?`<p class="mini">اكتب حرفين على الأقل.</p>`:(tot?`<p class="mini" style="margin-bottom:10px">${tot} نتيجة لـ «${esc(q)}»</p>`:`<div class="empty-state">مفيش نتايج لـ «${esc(q)}». جرب كلمة تانية.</div>`)}
+  ${(r.courses||[]).length?`<h3 style="margin:14px 0 8px">كورسات (${r.courses.length})</h3><div class="grid g3">${r.courses.map(c=>`<a class="card" href="#/course/${c.id}" style="display:block"><b>${esc(c.title)}</b><p class="mini" style="margin-top:6px">${esc(c.descr||"")}</p>${c.price?`<span class="pill gold" style="margin-top:8px;display:inline-block">${esc(c.price)}</span>`:""}</a>`).join("")}</div>`:""}
+  ${(r.lessons||[]).length?`<h3 style="margin:18px 0 8px">دروس (${r.lessons.length})</h3>${r.lessons.map(l=>`<a class="lrow" href="#/lesson/${l.id}"><span class="n">&#9654;</span><span class="t">${esc(l.title)}</span><span class="mini">${esc(l.course||"")}</span></a>`).join("")}`:""}
+  </div></main>${footer()}`,"search");
+  const sf=document.getElementById("sf");if(sf)sf.onsubmit=e=>{e.preventDefault();const v=document.getElementById("sq2").value.trim();location.hash="#/search"+((v.length>1)?"?q="+encodeURIComponent(v):"")};
 }
 
 async function course(id){
@@ -598,6 +614,7 @@ async function route(){
   try{
     if(!p) return home();
     if(p.split("?")[0]==="courses") return courses();
+    if(p==="search") return searchPage();
     if(p==="course") return course(a);
     if(p==="lesson") return lesson(a);
     if(p==="quiz") return quiz(a);
