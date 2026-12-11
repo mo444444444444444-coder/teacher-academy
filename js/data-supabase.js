@@ -303,6 +303,11 @@ const D={
   async t_setOrder(id,status){return rpc("set_order_status",{p_id:id,p_status:status})},
   async t_analytics(){return rpc("staff_analytics")},
   async t_revenue(){return rpc("staff_revenue")},
+  async t_bundles(){return rpc("t_bundles")},
+  async t_saveBundle(p){return rpc("t_save_bundle",{p})},
+  async t_delBundle(id){return rpc("t_del_bundle",{p_id:id})},
+  async publicBundles(){try{return (await rpc("public_bundles",{p_slug:TENANT}))||[]}catch(e){return []}},
+  async requestBundlePayment(b,ref,amount,note){return rpc("request_bundle_payment",{p_bundle:b,p_reference:ref,p_amount:amount,p_note:note})},
   async uploadFile(bucket,folder,file){
     if(file.size>10*1024*1024) throw "الملف أكبر من 10 ميجا";
     const safe=(file.name||"file").replace(/[^A-Za-z0-9._-]/g,"_").slice(-60),path=folder+"/"+Date.now()+"-"+safe;
