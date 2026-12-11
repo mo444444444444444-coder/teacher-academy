@@ -614,7 +614,7 @@ async function route(){
   try{
     if(!p) return home();
     if(p.split("?")[0]==="courses") return courses();
-    if(p==="search") return searchPage();
+    if(p.split("?")[0]==="search") return searchPage();
     if(p==="course") return course(a);
     if(p==="lesson") return lesson(a);
     if(p==="quiz") return quiz(a);
