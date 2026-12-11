@@ -3,7 +3,7 @@
 const {esc,toast,fdate,wa,C,DB}=window.APP;const XT=window.XT;const $=id=>document.getElementById(id);
 const old=window.AdminTabs;
 window.AdminTabs=role=>{
-  const base=old(role);const extra=[["attendance","الحضور والغياب"],["store","المتجر"],["reports","التقارير"]];
+  const base=old(role);const extra=[["attendance","الحضور والغياب"],["store","المتجر"],["bundles","الحزم"],["reports","التقارير"]];
   const allow={owner:null,assistant:["attendance","store","reports"],moderator:[]}[role];
   const add=allow?extra.filter(t=>allow.includes(t[0])):extra;
   const i=base.findIndex(t=>t[0]==="students");const out=base.slice();out.splice(i<0?out.length:i+1,0,...add);return out;
@@ -45,6 +45,24 @@ XT.revCSV=async()=>{
   }catch(e){toast("مش قادر أصدّر: "+(e.message||e))}
 };
 
+XT.bundles=async(arg,cs)=>{
+  const bs=await DB.t_bundles();
+  const ed=arg?bs.find(b=>b.id===arg):null;
+  const sel=ed?(ed.course_ids||[]):[];
+  return `<div class="card"><h3>${ed?"تعديل حزمة":"حزمة جديدة"}</h3>
+  <p class="mini">الحزمة = أكتر من كورس بسعر واحد. الطالب يدفع مرة واحدة وتتفتح له الكورسات كلها.</p>
+  <form id="bf">
+   <label class="f">اسم الحزمة</label><input class="inp" id="bt" value="${esc(ed?ed.title:"")}" required>
+   <label class="f">وصف قصير (اختياري)</label><input class="inp" id="bd" value="${esc(ed?ed.descr:"")}">
+   <label class="f">السعر (جنيه)</label><input class="inp" id="bp" inputmode="numeric" value="${esc(ed?ed.price:"")}">
+   <label class="f">الكورسات اللي في الحزمة</label>
+   <div class="card" style="background:var(--surface2)">${cs.map(c=>`<label class="row" style="padding:6px 0"><input type="checkbox" class="bc" value="${c.id}" ${sel.includes(c.id)?"checked":""}> <span>${esc(c.title)}</span></label>`).join("")||`<p class="mini">ضيف كورس الأول.</p>`}</div>
+   <div class="row" style="margin-top:12px"><button class="btn sm">${ed?"حفظ التعديل":"إنشاء الحزمة"}</button>${ed?`<a class="btn sm ghost" href="#/teacher/bundles">إلغاء</a>`:""}</div>
+  </form></div>
+  <h3 style="margin:18px 0 8px">الحزم (${bs.length})</h3>
+  ${bs.map(b=>`<div class="q-item"><div class="row" style="flex-wrap:wrap"><b>${esc(b.title)}</b><span class="mini">${(b.courses||[]).length} كورس</span><span class="pill gold">${esc(b.price||"")} جنيه</span><span class="sp"></span><a class="btn sm ghost" href="#/teacher/bundles/${b.id}">تعديل</a><button class="btn sm red" data-db="${b.id}">حذف</button></div><p class="mini" style="margin-top:4px">${(b.courses||[]).map(c=>esc(c.title)).join(" + ")||"مفيش كورسات"}</p></div>`).join("")||`<div class="empty-state">مفيش حزم لسه.</div>`}`;
+};
+
 XT.reports=async()=>{
   const a=await DB.t_analytics();
   let rv={total:0,month:0,pending:0,count:0,monthly:[],courses:[],expiring:[]};
@@ -74,6 +92,13 @@ XT.wire=(tab,arg,cs)=>{
     const ap=$("allp");if(ap)ap.onclick=()=>document.querySelectorAll('#af2 input[value="present"]').forEach(i=>i.checked=true);
     const f=$("af2");if(f)f.onsubmit=async e=>{e.preventDefault();const marks=[];document.querySelectorAll("#af2 tr[data-sid]").forEach(tr=>{const sel=tr.querySelector("input[type=radio]:checked");if(sel)marks.push({student_id:tr.dataset.sid,status:sel.value,note:tr.querySelector("[data-note]").value})});
       if(!marks.length){toast("اختار حالة لطالب واحد على الأقل");return}try{const n=await DB.t_markAtt(attCourse,attDay,marks);toast("تم حفظ "+n+" طالب");go()}catch(x){toast(String(x))}};
+  }
+  if(tab==="bundles"){
+    const bf=$("bf"); if(bf) bf.onsubmit=async e=>{e.preventDefault();
+      const ids=[...document.querySelectorAll(".bc:checked")].map(x=>x.value);
+      if(!ids.length){toast("اختار كورس واحد على الأقل");return}
+      try{await DB.t_saveBundle({id:arg||undefined,title:$("bt").value,descr:$("bd").value,price:$("bp").value,course_ids:ids,active:true});toast("تم حفظ الحزمة");location.hash="#/teacher/bundles";go()}catch(x){toast(String(x))}};
+    document.querySelectorAll("[data-db]").forEach(b=>b.onclick=async()=>{if(confirm("حذف الحزمة؟")){try{await DB.t_delBundle(b.dataset.db);toast("تم الحذف");go()}catch(x){toast(String(x))}}});
   }
   if(tab==="store"){
     const ppick=$("ppick");if(ppick)ppick.onclick=async()=>{try{const u=await window.XT.pickImageFor({w:1000,h:1000,type:"image/jpeg",title:"صورة المنتج"},"product");$("pi").value=u;$("pprev").innerHTML=`<img src="${esc(u)}" alt="" style="width:100%;max-width:320px;border-radius:12px">`;toast("الصورة اترفعت، اضغط حفظ")}catch(x){if(String(x)!=="اتلغى")toast(String(x))}};
