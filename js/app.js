@@ -145,8 +145,18 @@ function courseCard(c){return `<a class="card course" href="#/course/${c.id}"><d
 
 async function courses(){
   let cs=await DB.courses();const hasDemo=cs.some(c=>c.is_demo);const subj=decodeURIComponent((location.hash.split("?s=")[1]||""));const subs=[...new Set(cs.map(c=>c.subject).filter(Boolean))];if(subj)cs=cs.filter(c=>c.subject===subj);
+  const bun=await DB.publicBundles();
+  const bunBlock=bun.length?`<div style="margin-bottom:18px">${bun.map(b=>`<div class="card" style="border-color:var(--gold)">
+   <div class="row" style="gap:8px"><b style="flex:1">${esc(b.title)}</b><span class="pill gold">${esc(b.price||"")} جنيه</span></div>
+   ${b.descr?`<p class="mini" style="margin:6px 0">${esc(b.descr)}</p>`:""}
+   <p class="mini">الكورسات: ${(b.courses||[]).map(c=>esc(c.title)).join(" + ")}</p>
+   ${me?`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--gold);font-weight:700">اطلب الحزمة</summary>
+     <form data-bundle="${b.id}" style="margin-top:10px"><label class="f">رقم أو مرجع التحويل</label><input class="inp" data-ref dir="ltr" required placeholder="مثال: 1234 أو اسمك"><label class="f">المبلغ (جنيه)</label><input class="inp" data-amt inputmode="numeric" value="${esc(b.price||"")}"><button class="btn sm" style="margin-top:10px">ابعت الطلب</button><div class="mini" data-msg style="margin-top:6px"></div></form></details>`
+     :`<a class="btn sm" href="#/login" style="margin-top:8px">سجل دخول واطلبها</a>`}
+  </div>`).join("")}</div>`:"";
   shell(`<main class="page"><div class="wrap"><h1 class="pt">الكورسات</h1><div class="crumb">اختار الكورس اللي عايزه</div>${demoNote()}${hasDemo?`<div class="note">الكورسات اللي تحت تجريبية للعرض، وهتتشال لوحدها أول ما حساب المدرس يتعمل.</div>`:""}${subs.length>1?`<div class="tabs"><a href="#/courses" class="${subj?"":"on"}">الكل</a>${subs.map(x=>`<a href="#/courses?s=${encodeURIComponent(x)}" class="${x===subj?"on":""}">${esc(x)}</a>`).join("")}</div>`:""}
-  <div class="grid g3">${cs.map(courseCard).join("")||`<div class="empty-state">لسه مفيش كورسات.</div>`}</div></div></main>${footer()}`,"courses");
+  ${bunBlock}<div class="grid g3">${cs.map(courseCard).join("")||`<div class="empty-state">لسه مفيش كورسات.</div>`}</div></div></main>${footer()}`,"courses");
+  document.querySelectorAll("form[data-bundle]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const m=f.querySelector("[data-msg]");try{await DB.requestBundlePayment(f.dataset.bundle,f.querySelector("[data-ref]").value,f.querySelector("[data-amt]").value,"طلب حزمة");m.innerHTML=`<div class="okmsg">اتبعت الطلب، مستني تأكيد المدرس.</div>`;toast("اتبعت طلب الحزمة")}catch(x){m.innerHTML=`<div class="err">${esc(String(x))}</div>`}});
 }
 
 async function course(id){
