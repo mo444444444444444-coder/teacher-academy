@@ -3,7 +3,7 @@
 const {esc,toast,fdate,wa,C,DB}=window.APP;const XT=window.XT;const $=id=>document.getElementById(id);
 const old=window.AdminTabs;
 window.AdminTabs=role=>{
-  const base=old(role);const extra=[["attendance","الحضور والغياب"],["store","المتجر"],["bundles","الحزم"],["reports","التقارير"]];
+  const base=old(role);const extra=[["attendance","الحضور والغياب"],["store","المتجر"],["bundles","الحزم"],["live","الحصص اللايف"],["reports","التقارير"]];
   const allow={owner:null,assistant:["attendance","store","reports"],moderator:[]}[role];
   const add=allow?extra.filter(t=>allow.includes(t[0])):extra;
   const i=base.findIndex(t=>t[0]==="students");const out=base.slice();out.splice(i<0?out.length:i+1,0,...add);return out;
@@ -43,6 +43,23 @@ XT.revCSV=async()=>{
     const a=document.createElement("a");a.href=u;a.download="revenue.csv";a.click();URL.revokeObjectURL(u);
     toast("اتنزل ملف الإيرادات ("+ps.length+" عملية)");
   }catch(e){toast("مش قادر أصدّر: "+(e.message||e))}
+};
+
+XT.live=async(arg,cs)=>{
+  const ls=await DB.t_live();
+  const now=Date.now();
+  return `<div class="card"><h3>حصة لايف جديدة</h3>
+  <p class="mini">حدد الميعاد وحط لينك الحصة (Zoom أو Google Meet أو بث يوتيوب). الطالب المشترك بيشوفها في صفحة الكورس.</p>
+  <form id="lf2">
+   <label class="f">الكورس</label><select class="inp" id="lc"><option value="">كل الكورسات</option>${cs.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select>
+   <label class="f">عنوان الحصة</label><input class="inp" id="lt2" placeholder="مراجعة الوحدة الأولى" required>
+   <label class="f">الميعاد</label><input class="inp" id="ls2" type="datetime-local" required>
+   <label class="f">المدة (دقيقة)</label><input class="inp" id="lm" inputmode="numeric" value="60">
+   <label class="f">لينك الحصة</label><input class="inp" id="lu" dir="ltr" placeholder="https://meet.google.com/...">
+   <button class="btn sm" style="margin-top:12px">حفظ الحصة</button>
+  </form></div>
+  <h3 style="margin:18px 0 8px">الحصص (${ls.length})</h3>
+  ${ls.map(l=>`<div class="q-item"><div class="row" style="flex-wrap:wrap"><b style="flex:1">${esc(l.title)}</b><span class="pill ${(+l.starts_at>now)?"gold":"bad"}">${new Date(+l.starts_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"})}</span><span class="sp"></span>${l.url?`<a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(l.url)}">اللينك</a>`:""}<button class="btn sm red" data-dl2="${l.id}">حذف</button></div><p class="mini" style="margin-top:4px">${esc(l.course||"كل الكورسات")} - ${l.minutes} دقيقة</p></div>`).join("")||`<div class="empty-state">مفيش حصص لسه.</div>`}`;
 };
 
 XT.bundles=async(arg,cs)=>{
@@ -92,6 +109,11 @@ XT.wire=(tab,arg,cs)=>{
     const ap=$("allp");if(ap)ap.onclick=()=>document.querySelectorAll('#af2 input[value="present"]').forEach(i=>i.checked=true);
     const f=$("af2");if(f)f.onsubmit=async e=>{e.preventDefault();const marks=[];document.querySelectorAll("#af2 tr[data-sid]").forEach(tr=>{const sel=tr.querySelector("input[type=radio]:checked");if(sel)marks.push({student_id:tr.dataset.sid,status:sel.value,note:tr.querySelector("[data-note]").value})});
       if(!marks.length){toast("اختار حالة لطالب واحد على الأقل");return}try{const n=await DB.t_markAtt(attCourse,attDay,marks);toast("تم حفظ "+n+" طالب");go()}catch(x){toast(String(x))}};
+  }
+  if(tab==="live"){
+    const lf=$("lf2"); if(lf) lf.onsubmit=async e=>{e.preventDefault();
+      try{const dt=new Date($("ls2").value);await DB.t_saveLive({course_id:$("lc").value||"",title:$("lt2").value,starts_at:dt.toISOString(),minutes:+$("lm").value||60,url:$("lu").value});toast("اتحفظت الحصة");go()}catch(x){toast(String(x))}};
+    document.querySelectorAll("[data-dl2]").forEach(b=>b.onclick=async()=>{if(confirm("حذف الحصة؟")){try{await DB.t_delLive(b.dataset.dl2);toast("اتحذفت");go()}catch(x){toast(String(x))}}});
   }
   if(tab==="bundles"){
     const bf=$("bf"); if(bf) bf.onsubmit=async e=>{e.preventDefault();
