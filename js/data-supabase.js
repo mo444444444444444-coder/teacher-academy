@@ -84,6 +84,15 @@ async function authCall(path,body){
   return j;
 }
 async function claim(){const k=newKey();setKey(k);try{await rpc("claim_session",{p_key:k})}catch(e){setKey("");throw "تعذر تسجيل الدخول، جرب تاني"}}
+const weakPass=p=>{
+  const s=String(p||"");
+  if(s.length<8) return "الباسورد لازم 8 حروف على الأقل";
+  if(/^(.)\1+$/.test(s)) return "الباسورد ضعيف جدًا (حرف واحد مكرر)، غيّره";
+  if(/^\d+$/.test(s)) return "خلي الباسورد فيه حروف مش أرقام بس";
+  const common=["12345678","123456789","1234567890","password","passw0rd","qwerty123","11111111","00000000","12341234","abc12345","iloveyou","admin123","welcome1","123456789a"];
+  if(common.includes(s.toLowerCase())) return "الباسورد ده شائع وسهل التخمين، اختار واحد تاني";
+  return "";
+};
 const D={
   demo:false,
   role(){return ROLE},
@@ -102,7 +111,7 @@ const D={
   async signup({name,phone,password}){
     phone=norm(phone); if(name.trim().length<3) throw "اكتب اسمك الثلاثي";
     if(!/^01[0125]\d{8}$/.test(phone)) throw "رقم الموبايل غير صحيح (11 رقم)";
-    if(password.length<6) throw "الباسورد 6 حروف أو أرقام على الأقل";
+    const pwErr=weakPass(password);if(pwErr)throw pwErr;
     const md={name:name.trim(),phone};if(TENANT)md.tenant_slug=TENANT;
     const j=await authCall("/auth/v1/signup",{email:emailOf(phone),password,data:md});
     if(!j.access_token) throw "الحساب اتعمل بس محتاج تأكيد. كلم المدرس.";
