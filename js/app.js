@@ -430,7 +430,7 @@ async function teacher(tab,arg){
   if(ROLETABS&&!ROLETABS.some(t=>t[0]===tab)&&!(tab==="teachers"&&isAdmin)){location.hash="#/teacher/"+ROLETABS[0][0];return}
   const tabs=ROLETABS||[["home","نظرة عامة"],["courses","الكورسات والدروس"],["quizzes","الكويزات"],["codes","أكواد الاشتراك"],["students","الطلاب"],["questions","أسئلة الطلاب"],["announce","الإعلانات"],["homework","الواجبات"],["settings","الهوية والإعدادات"]];
   if(isAdmin&&!tabs.some(t=>t[0]==="teachers")) tabs.splice(1,0,["teachers","المدرسين"]);
-  const head=`<main class="page"><div class="wrap"><h1 class="pt">لوحة تحكم المدرس</h1>${demoNote()}<div class="tabs">${tabs.map(t=>`<a href="#/teacher/${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</a>`).join("")}</div>`;
+  const head=`<main class="page"><div class="wrap"><h1 class="pt">${tab==="home"?"كورساتك":"لوحة تحكم المدرس"}</h1>${demoNote()}<div class="tabs">${tabs.map(t=>`<a href="#/teacher/${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</a>`).join("")}</div>`;
   let body="";
   const cs=await DB.courses();
   if(tab==="teachers"&&isAdmin){
@@ -439,26 +439,10 @@ async function teacher(tab,arg){
     body=`<div class="card"><div class="row"><h3>المنصات (${list.length})</h3><span class="sp"></span><span class="pill gold">${Math.round(tot)} جنيه محصل</span><span class="pill ${pend?"bad":"ok"}">${Math.round(pend)} معلق</span></div><p class="mini" style="margin:6px 0 10px">كل صف = منصة مدرس مستقلة. تقدر توقف منصة (الطلاب مش هيقدروا يدخلوها) أو ترجّعها.</p>${list.length?list.map(t=>`<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:170px"><b>${esc(t.teacher||t.name)}</b><div class="mini">${esc(t.name)} · ${t.students} طالب · ${t.courses} كورس · ${Math.round(+t.rev||0)} جنيه محصل${(+t.pending)?` · ${Math.round(+t.pending)} معلق`:""}</div><div class="mini" dir="ltr" style="word-break:break-all">${esc(t.link)}</div></div><span class="pill ${t.active?"ok":"bad"}">${t.active?"شغال":"موقوف"}</span><button class="btn sm ${t.active?"red":"ghost"}" data-tact="${t.id}" data-v="${t.active?0:1}">${t.active?"إيقاف":"تشغيل"}</button></div>`).join(""):`<p class="mini">لسه مفيش منصات تانية.</p>`}</div>`;
   }
   if(tab==="home"&&DB.role()==="owner"||tab==="home"&&DB.role()==="assistant"){
-    const [st,qs,codes]=await Promise.all([DB.t_students(),DB.t_questions(),DB.t_codes()]);
-    let lessons=0;for(const c of cs) lessons+=(await DB.lessons(c.id)).length;
     const site=location.origin+location.pathname+"?t="+encodeURIComponent(DB.tenantSlug()||"");
-    const shared=localStorage.getItem(C.STORAGE_KEY+"_shared")==="1";
-    const steps=[
-      {done:cs.length>0,t:"ضيف أول كورس",h:"من تبويب الكورسات والدروس. اسم الكورس والسعر، وبس.",href:"#/teacher/courses"},
-      {done:lessons>0,t:"ضيف أول درس جوه الكورس",h:"لينك فيديو يوتيوب Unlisted، أو ملف PDF ترفعه من جهازك.",href:cs[0]?"#/teacher/courses/"+cs[0].id:"#/teacher/courses"},
-      {done:codes.length>0,t:"اطلع أول كود اشتراك",h:"الطالب بيدفع، انت بتديله كود، والكود بيفتح الكورس.",href:"#/teacher/codes"},
-      {done:shared,t:"ابعت لينك المنصة لأول طالب",h:"اللينك تحت. انسخه وابعته على واتساب.",href:""}
-    ];
-    const doneCount=steps.filter(s=>s.done).length;
-    const pct=Math.round(doneCount/steps.length*100);
-    const demoCourses=cs.filter(c=>c.is_demo);
-    const demoCard=demoCourses.length?`<div class="card" style="margin-top:16px;border:1px solid var(--gold)"><div class="row"><h3>محتوى تجريبي للعرض</h3><span class="sp"></span><span class="pill gold">${demoCourses.length} كورس</span></div><p class="mini" style="margin:6px 0 10px">الكورسات والدروس اللي عليها علامة "تجريبي" موجودة عشان اللينك يبان مليان قدام أي حد. أول ما تبدأ تنشر محتواك الحقيقي امسحها كلها بزرار واحد، والمحتوى الحقيقي مش هيتأثر.</p><button class="btn sm red" id="rdemo">امسح المحتوى التجريبي</button></div>`:"";
-    const checklist=`<div class="card" style="margin-top:16px"><div class="row"><h3>دليل البدء</h3><span class="sp"></span><span class="pill gold">9 خطوات</span></div><p class="mini" style="margin:6px 0 10px">خطوات مرتبة من أول ما تفتح اللينك لحد ما تبعت المنصة لطلابك، وكل خطوة بتتحسب لوحدها.</p><a class="btn sm" href="#/start">افتح دليل البدء</a></div>`;
-    body=`<div class="grid g3s"><div class="card stat"><b>${st.length}</b><span>طالب مسجل</span></div><div class="card stat"><b>${qs.filter(q=>!q.answer).length}</b><span>أسئلة محتاجة رد</span></div><div class="card stat"><b>${codes.filter(c=>!c.used_by).length}</b><span>أكواد متاحة</span></div></div>
-    ${demoCard}
-    ${checklist}
-    <div class="card" style="margin-top:16px"><h3>لينك منصتك</h3><p class="mini" style="margin:4px 0 10px">ده اللينك اللي تبعته للطلاب. يفتح على أي موبايل من غير تحميل.</p><input type="hidden" id="shl" value="${esc(site)}"><div class="inp" dir="ltr" style="font-size:12px;text-align:left;word-break:break-all;line-height:1.7;-webkit-user-select:all;user-select:all">${esc(site)}</div><div class="row" style="margin-top:10px"><button class="btn sm" id="shc">نسخ اللينك</button><a class="btn sm dark" target="_blank" rel="noopener" id="shw" href="${wa("","لينك منصتنا: "+site)}">إرسال على واتساب</a></div></div>
-    ${DB.demo?`<div class="row" style="margin-top:16px"><button class="btn sm red" id="rs">إعادة ضبط بيانات التجربة</button></div>`:""}`;
+    body=`<div class="row" style="margin-bottom:12px;align-items:center"><h2 style="margin:0;font-size:20px">كورساتك</h2><span class="sp"></span><button class="btn" id="nc">+ أضف كورس</button></div>
+    <div class="lesson-list">${cs.map(c=>`<a class="lrow" href="#/teacher/courses/${c.id}"><span class="n">&#9654;</span><span class="t">${esc(c.title)}</span><span class="mini">${(+c.price>0)?esc(String(c.price))+" جنيه":"مجاني"}</span></a>`).join("")||`<div class="empty-state">مفيش كورسات لسه. اضغط «+ أضف كورس» وابدأ.</div>`}</div>
+    <div class="card" style="margin-top:16px"><h3>لينك منصتك</h3><p class="mini" style="margin:4px 0 10px">ده اللينك اللي تبعته للطلاب. يفتح على أي موبايل من غير تحميل.</p><input type="hidden" id="shl" value="${esc(site)}"><div class="inp" dir="ltr" style="font-size:12px;text-align:left;word-break:break-all;line-height:1.7;-webkit-user-select:all;user-select:all">${esc(site)}</div><div class="row" style="margin-top:10px"><button class="btn sm" id="shc">نسخ اللينك</button><a class="btn sm dark" target="_blank" rel="noopener" id="shw" href="${wa("","لينك منصتنا: "+site)}">إرسال على واتساب</a></div></div>`;
   }
   if(tab==="courses"){
     if(arg){const c=cs.find(x=>x.id===arg);const ls=await DB.lessons(arg);
