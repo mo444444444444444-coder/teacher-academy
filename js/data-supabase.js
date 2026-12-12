@@ -75,6 +75,7 @@ async function pinTenant(){
   if(!s&&TPARAM){try{s=(await rpc("join_tenant",{p_slug:TPARAM}))||""}catch(e){}}
   if(!s) return false;
   try{localStorage.setItem("tenant_slug",s)}catch(e){}
+  if(!TPARAM) return false;
   if(s!==TENANT){const hh=location.hash||"#/";const h2=/^#\/(login|student-login|teacher-login|teacher-signup)/.test(hh)?"#/":hh;location.replace(location.pathname+"?t="+encodeURIComponent(s)+h2);return true}
   return false;
 }
