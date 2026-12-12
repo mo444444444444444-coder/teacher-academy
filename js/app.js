@@ -690,9 +690,33 @@ function seoHead(cs){
   }catch(e){}
 }
 
+async function landingPage(){
+  const strip=me?`<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><div class="row" style="flex-wrap:wrap;gap:8px"><span style="flex:1">انت داخل كـ${esc(me.name||"مستخدم")}${DB.tenantSlug()?" على منصة "+esc(DB.tenantSlug()):""}.</span><a class="btn sm" href="?t=${encodeURIComponent(DB.tenantSlug()||"")}#/teacher">افتح منصتك</a><a class="btn sm ghost" id="lp_out" href="#">تسجيل خروج</a></div></div>`:"";
+  const feats=[
+    ["كورسات ودروس","ارفع فيديوهاتك وملازمك، ورتّب الدروس بالترتيب اللي تحبه.","M4 6h16M4 12h16M4 18h10"],
+    ["كويزات بتصحيح فوري","اختيار من متعدد بيتصحح لوحده، ومقالي بتصححه بنفسك.","M9 12l2 2 4-4M12 3l9 4v6c0 5-4 7-9 8-5-1-9-3-9-8V7l9-4z"],
+    ["متابعة ولي الأمر","تقرير أسبوعي بلينك خاص لكل طالب، وحضور ودرجات وتقدم.","M12 8a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"]
+  ];
+  const faq=[["المنصة مجانية فعلًا؟","أيوه. مفيش اشتراك ولا كارت. بتعمل منصتك وبتستخدمها ببلاش."],
+    ["الطلاب بيدخلوا إزاي؟","بيفتحوا لينك منصتك، بيسجلوا برقم موبايلهم، وانت بتديهم كود اشتراك بعد ما يدفعوا لك."],
+    ["الفلوس بتتحصل إزاي؟","الطالب بيحوّل على فودافون كاش أو إنستاباي، وانت بتأكد الطلب من لوحتك والكورس بيتفتح له."],
+    ["الفيديوهات بتتحمّل؟","الفيديو بيتحط من يوتيوب (Unlisted)، وبيتعرض جوه المنصة بعلامة مائية باسم الطالب."]];
+  shell(`<main class="page"><div class="wrap" style="max-width:820px">${strip}
+  <h1 class="pt" style="font-size:32px">اعمل منصتك التعليمية في دقيقة</h1>
+  <p style="color:var(--mute);margin:10px 0 18px;line-height:1.9">منصة كاملة باسمك ولوجو بلونك: كورسات، دروس فيديو، كويزات بتصحيح فوري، شهادات إتمام، وتقرير أسبوعي لولي الأمر. مجانًا بالكامل، من غير كارت ولا اشتراك.</p>
+  <a class="btn" href="#/start" style="display:inline-block">اعمل منصتك مجانًا</a>
+  <div class="grid g3" style="margin-top:26px">${feats.map(f=>`<div class="card"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${f[2]}"/></svg><h3 style="margin:10px 0 6px">${f[0]}</h3><p class="mini">${f[1]}</p></div>`).join("")}</div>
+  <h2 style="margin:30px 0 10px;font-size:22px">أسئلة شائعة</h2>
+  ${faq.map(x=>`<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">${x[0]}</summary><p class="mini" style="margin-top:8px">${x[1]}</p></details>`).join("")}
+  <div style="margin-top:26px"><a class="btn ghost" href="#/start">ابدأ دلوقتي</a></div>
+  </div></main>${footer()}`,"home");
+  const lo=document.getElementById("lp_out");if(lo)lo.onclick=async e=>{e.preventDefault();await DB.logout();me=null;window.APP.route()};
+}
+
 async function route(){
   if(window.DB&&DB.needsLink&&DB.needsLink()){
     const hh=location.hash||"#/";
+    if(!/^#\/(start|teacher-signup|teacher-login|login|signup)/.test(hh)) return landingPage();
     const loginish=/^#\/(login|student-login|teacher-login|teacher-signup|start)/.test(hh);
     if(!loginish){
       document.getElementById("app").innerHTML=`<div class="wrap" style="padding:48px 16px"><div class="card" style="text-align:center"><h2 style="margin-bottom:10px">افتح لينك المنصة</h2><p class="mini" style="line-height:1.9">الصفحة دي شغالة على لينك كل مدرس لوحده.<br>افتح اللينك اللي المدرس بعته لك (اللي فيه <b dir="ltr">?t=</b>)، وهتلاقي الكورسات والاسم واللوجو بتاعه.</p><a class="btn" href="#/login" style="margin-top:14px;display:inline-block">دخول بحسابي</a><a class="btn ghost" href="#/start" style="margin-top:10px;display:block">اعمل منصتك انت كمان (مجاني)</a></div></div>`;
@@ -706,7 +730,7 @@ async function route(){
   const h=location.hash.replace(/^#\/?/,"").split("/");const [p,a,b]=h;
   if(me&&!sok){await DB.logout();me=null;toast("اتسجل دخول من جهاز تاني، سجل دخول من جديد");location.hash="#/login";return}
   try{
-    if(!p) return home();
+    if(!p){if(!TPARAM) return landingPage();return home()}
     if(p.split("?")[0]==="courses") return courses();
     if(p.split("?")[0]==="search") return searchPage();
     if(p==="notifications") return notifPage();
