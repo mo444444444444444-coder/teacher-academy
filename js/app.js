@@ -706,7 +706,6 @@ async function ownerPage(){
   const ok=await DB.isAppAdmin();
   if(!ok){location.hash="#/";return}
   const __b3=C.BRAND;C.BRAND=PRODUCT();
-  const __tb3=document.querySelector(".tabbar");if(__tb3)__tb3.remove();
   const list=await DB.t_teachers();
   const tot=list.reduce((a,t)=>a+(+t.rev||0),0),pend=list.reduce((a,t)=>a+(+t.pending||0),0);
   shell(`<main class="page"><div class="wrap"><h1 class="pt">المنصات</h1>
@@ -717,6 +716,7 @@ async function ownerPage(){
   </div>
   ${list.map(t=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${esc(t.teacher||t.name)}</b><div class="mini" dir="ltr">${esc(t.phone||"")}</div><div class="mini">${t.students} طالب · ${t.courses} كورس · ${Math.round(+t.rev||0)} جنيه</div></div><span class="pill ${t.active?"ok":"bad"}">${t.active?"شغال":"موقوف"}</span><button class="btn sm ${t.active?"red":"ghost"}" data-tact="${t.id}" data-v="${t.active?0:1}">${t.active?"إيقاف":"تشغيل"}</button><a class="btn sm ghost" href="?t=${esc(t.slug)}">فتح</a></div></div>`).join("")||`<div class="empty-state">مفيش منصات لسه.</div>`}
   </div></main>`,"owner");
+  document.querySelectorAll(".tabbar,.bnav,.bottom-nav,footer").forEach(e=>e.remove());
   C.BRAND=__b3;
   document.querySelectorAll("[data-tact]").forEach(b=>b.onclick=async()=>{const on=b.dataset.v==="1";
     if(!confirm(on?"تشغيل المنصة؟":"إيقاف المنصة؟ الطلاب مش هيقدروا يدخلوها."))return;
