@@ -50,7 +50,7 @@ XT.parentsCSV=()=>{
   if(!PARENTS.length){toast("مفيش طلاب");return}
   const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
   const rows=[["الاسم","الموبايل","موبايل ولي الأمر","دروس آخر ٧ أيام","كويزات آخر ٧ أيام","متوسط الدرجات %","حضور ٧ أيام","غياب ٧ أيام","دروس خلصها","إجمالي دروس الكورسات","لينك ولي الأمر"]];
-  for(const s of PARENTS) rows.push([s.name,s.phone,s.parent_phone,s.lessons7,s.quizzes7,s.avg7,s.present7,s.absent7,s.done_total,s.lessons_total,location.origin+location.pathname+"#/parent/"+s.token]);
+  for(const s of PARENTS) rows.push([s.name,s.phone,s.parent_phone,s.lessons7,s.quizzes7,s.avg7,s.present7,s.absent7,s.done_total,s.lessons_total,location.origin+location.pathname+"?t="+encodeURIComponent(DB.tenantSlug()||"")+"#/parent/"+s.token]);
   const csv="\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n");
   const u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
   const a=document.createElement("a");a.href=u;a.download="parent-reports.csv";a.click();URL.revokeObjectURL(u);
@@ -69,7 +69,7 @@ XT.parents=async()=>{
   PARENTS=await DB.t_parentReports();
   const need=PARENTS.filter(s=>((s.lessons7||0)+(s.quizzes7||0))===0);
   const absent=PARENTS.filter(s=>(s.absent7||0)>0);
-  const link=s=>location.origin+location.pathname+"#/parent/"+s.token;
+  const link=s=>location.origin+location.pathname+"?t="+encodeURIComponent(DB.tenantSlug()||"")+"#/parent/"+s.token;
   const msg=s=>`تقرير ${s.name} الأسبوعي على ${C.BRAND}: خلص ${s.lessons7||0} درس، وعمل ${s.quizzes7||0} كويز بمتوسط ${s.quizzes7?(s.avg7||0)+"%":"-"}. حضور ${s.present7||0} وغياب ${s.absent7||0}. تقرير المتابعة الكامل: ${link(s)}`;
   return `<div class="row" style="margin-bottom:12px"><h3 style="margin:0">أولياء الأمور (${PARENTS.length} طالب)</h3><span class="sp"></span><button class="btn sm ghost" onclick="XT.parentsCSV()">تصدير CSV</button></div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="card stat" style="padding:12px 6px"><b style="font-size:26px">${PARENTS.length}</b><span style="font-size:12px">طلاب</span></div><div class="card stat" style="padding:12px 6px"><b style="font-size:26px">${need.length}</b><span style="font-size:12px">مفتحوش حاجة</span></div><div class="card stat" style="padding:12px 6px"><b style="font-size:26px">${absent.length}</b><span style="font-size:12px">عندهم غياب</span></div></div>
@@ -155,7 +155,7 @@ XT.wire=(tab,arg,cs)=>{
       try{await DB.t_gradeEssay(id,[],+sc||0,cm);toast("اتحفظت الدرجة");go()}catch(x){toast(String(x))}});
   }
   if(tab==="parents"){
-    document.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const u=location.origin+location.pathname+"#/parent/"+b.dataset.cp;try{navigator.clipboard.writeText(u)}catch(e){}toast("اتنسخ لينك ولي الأمر")});
+    document.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const u=location.origin+location.pathname+"?t="+encodeURIComponent(DB.tenantSlug()||"")+"#/parent/"+b.dataset.cp;try{navigator.clipboard.writeText(u)}catch(e){}toast("اتنسخ لينك ولي الأمر")});
   }
   if(tab==="live"){
     const lf=$("lf2"); if(lf) lf.onsubmit=async e=>{e.preventDefault();
