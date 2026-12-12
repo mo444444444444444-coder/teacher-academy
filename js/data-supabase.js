@@ -303,6 +303,8 @@ const D={
   async t_setOrder(id,status){return rpc("set_order_status",{p_id:id,p_status:status})},
   async t_analytics(){return rpc("staff_analytics")},
   async t_revenue(){return rpc("staff_revenue")},
+  async parentWeek(token){try{return (await rpc("parent_week",{p_token:token}))||{}}catch(e){return {}}},
+  async t_parentReports(){return rpc("staff_parent_reports")},
   async t_live(){return rpc("t_live")},
   async t_saveLive(p){return rpc("t_save_live",{p})},
   async t_delLive(id){return rpc("t_del_live",{p_id:id})},
