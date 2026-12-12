@@ -69,7 +69,7 @@ XT.parents=async()=>{
     <td>${s.lessons7||0} درس · ${s.quizzes7||0} كويز${s.quizzes7?` · ${s.avg7}%`:""}</td>
     <td>${s.present7||0} حاضر${s.absent7?` · <span style="color:var(--bad)">${s.absent7} غايب</span>`:""}</td>
     <td>${s.done_total||0} من ${s.lessons_total||0}</td>
-    <td><div class="row" style="gap:6px;flex-wrap:wrap">${s.parent_phone?`<a class="btn sm dark" target="_blank" rel="noopener" href="${wa(intl(s.parent_phone),msg(s))}">واتساب</a>`:`<span class="mini">مفيش رقم</span>`}<button class="btn sm ghost" data-cp="${esc(s.token)}">نسخ اللينك</button></div></td></tr>`).join("")||`<tr><td colspan="5" class="empty-state">مفيش طلاب لسه.</td></tr>`}</table></div>
+    <td><div class="row" style="gap:6px;flex-wrap:wrap">${s.parent_phone?`<a class="btn sm dark" target="_blank" rel="noopener" href="${wa(String(s.parent_phone).replace(/^0/,"20"),msg(s))}">واتساب</a>`:`<span class="mini">مفيش رقم</span>`}<button class="btn sm ghost" data-cp="${esc(s.token)}">نسخ اللينك</button></div></td></tr>`).join("")||`<tr><td colspan="5" class="empty-state">مفيش طلاب لسه.</td></tr>`}</table></div>
   <p class="mini" style="margin-top:12px">الرسالة بتتبعت من رقم المدرس على واتساب ولي الأمر وفيها ملخص الأسبوع ولينك التقرير الكامل. مفيش إرسال تلقائي — المدرس بيراجع ويبعت.</p>`;
 };
 
