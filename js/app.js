@@ -663,8 +663,9 @@ function seoHead(cs){
     const tname=(C.TEACHER_NAME||"").trim();
     const subj=(C.SUBJECTS||[]).filter(Boolean).join(" و ");
     const grade=(C.GRADE||"").trim();
-    const title=brand+(tname?" - "+tname:"")+(subj?" | "+subj:"")+(grade?" "+grade:"");
-    const desc=(C.BIO||"").trim()||("منصة "+brand+" التعليمية: كورسات"+(subj?" في "+subj:"")+"، دروس فيديو، كويزات بتصحيح فوري، ومتابعة تقدم للطالب وولي الأمر.");
+    const noTenant=!DB.tenantSlug();
+    const title=noTenant?"منصة المدرسين - اعمل منصتك التعليمية مجانًا في دقيقة":(brand+(tname?" - "+tname:"")+(subj?" | "+subj:"")+(grade?" "+grade:""));
+    const desc=noTenant?"اعمل منصتك التعليمية في دقيقة: كورسات ودروس فيديو، كويزات بتصحيح فوري، شهادات إتمام، وتقرير أسبوعي لولي الأمر. مجانًا بالكامل.":((C.BIO||"").trim()||("منصة "+brand+" التعليمية: كورسات"+(subj?" في "+subj:"")+"، دروس فيديو، كويزات بتصحيح فوري، ومتابعة تقدم للطالب وولي الأمر."));
     const url=location.origin+location.pathname+(DB.tenantSlug()?("?t="+DB.tenantSlug()):"");
     const img=location.origin+location.pathname+"assets/hero.jpg";
     const set=(sel,attrs)=>{let el=document.head.querySelector(sel);if(!el){el=document.createElement(sel.startsWith("meta")?"meta":"link");document.head.appendChild(el)}Object.entries(attrs).forEach(([k,v])=>{if(k==="content"||k==="href")el.setAttribute(k,v);else el.setAttribute(k,v)})};
