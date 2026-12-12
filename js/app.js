@@ -5,7 +5,7 @@ const safeUrl=u=>{u=String(u||"").trim();return /^(https?:\/\/|icons\/|assets\/|
 const toast=m=>{const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2400)};
 const driveId=v=>{const m=(v||"").match(/drive\.google\.com\/file\/d\/([\w-]+)/);return m?m[1]:""};
 const ytId=v=>{v=(v||"").trim();if(!v)return"";const m=v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(v)?v:"")};
-const fdate=t=>new Date(t).toLocaleDateString("ar-EG",{day:"numeric",month:"short"});
+const fdate=t=>new Date(t).toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"short"});
 let me=null;
 const wa=(num,text)=>"https://wa.me/"+num+(text?"?text="+encodeURIComponent(text):"");
 const intl=p=>"20"+String(p).replace(/^0/,"");
@@ -63,7 +63,7 @@ async function plan(){
   const per=+(localStorage.getItem("plan_per_"+me.id)||1);const pr=await DB.progress(me.id);const todo=[];
   for(const c of await DB.courses()){ if(!(await DB.enrolled(me.id,c.id)))continue; for(const l of await DB.lessons(c.id)) if(!pr.some(p=>p.lesson_id===l.id)) todo.push({l,c}) }
   const days=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];const t0=new Date();
-  const rows=[];for(let i=0;i<7;i++){const d=new Date(t0.getTime()+i*864e5);rows.push(`<div class="card" style="margin-bottom:8px"><b>${days[d.getDay()]}</b> <span class="mini">${d.toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}</span>${todo.slice(i*per,i*per+per).map(x=>`<div style="margin-top:6px"><a href="#/lesson/${x.l.id}">${esc(x.l.title)}</a> <span class="mini">(${esc(x.c.title)})</span></div>`).join("")||`<div class="mini" style="margin-top:6px">راحة أو مراجعة </div>`}</div>`)}
+  const rows=[];for(let i=0;i<7;i++){const d=new Date(t0.getTime()+i*864e5);rows.push(`<div class="card" style="margin-bottom:8px"><b>${days[d.getDay()]}</b> <span class="mini">${d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"})}</span>${todo.slice(i*per,i*per+per).map(x=>`<div style="margin-top:6px"><a href="#/lesson/${x.l.id}">${esc(x.l.title)}</a> <span class="mini">(${esc(x.c.title)})</span></div>`).join("")||`<div class="mini" style="margin-top:6px">راحة أو مراجعة </div>`}</div>`)}
   shell(`<main class="page"><div class="wrap" style="max-width:720px"><h1 class="pt">خطة المذاكرة الأسبوعية</h1><div class="crumb">دروسك الجاية متوزعة على 7 أيام. باقي ${todo.length} درس.</div>
    <div class="card" style="margin-bottom:12px"><label class="f" style="margin:0">عدد الدروس في اليوم <select class="inp" id="per">${[1,2,3,4].map(n=>`<option ${n===per?"selected":""}>${n}</option>`).join("")}</select></label></div>${rows.join("")}</div></main>${footer()}`,"plan");
   document.getElementById("per").onchange=e=>{localStorage.setItem("plan_per_"+me.id,e.target.value);plan()};
@@ -140,7 +140,7 @@ function priceBadge(c){
   if(c.is_free) out.push(`<span class="pill ok">كورس مجاني</span>`);
   else if(c.price) out.push(`<span class="pill ok">${c.old_price?`<s style="opacity:.6;margin-inline-end:6px">${esc(c.old_price)}</s>`:""}${esc(c.price)}</span>`);
   if(c.month) out.push(`<span class="pill">${esc(c.month)}</span>`);
-  if(c.starts){const d=new Date(c.starts);if(!isNaN(d))out.push(`<span class="pill gold">${d>new Date()?"يبدأ ":"بدأ "}${d.toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}</span>`)}
+  if(c.starts){const d=new Date(c.starts);if(!isNaN(d))out.push(`<span class="pill gold">${d>new Date()?"يبدأ ":"بدأ "}${d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"})}</span>`)}
   return out.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${out.join("")}</div>`:""
 }
 function courseCard(c){return `<a class="card course" href="#/course/${c.id}"><div class="thumb" ${c.image?`style="background-image:url(${esc(c.image)});background-size:cover;background-position:center"`:""}><svg viewBox="0 0 24 24" width="60" height="60" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="position:relative;filter:drop-shadow(0 6px 24px rgba(232,184,74,.55))"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg></div><span class="pill gold">${esc(c.grade||"")}</span><h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p>${priceBadge(c)}<span class="btn sm dark">ادخل الكورس</span></a>`}
@@ -214,7 +214,7 @@ async function course(id){
   const lockOf=lid=>cpg?((cpg.lessons||[]).find(x=>x.id===lid)||{}):{};
   const can=l=>en||l.free||DB.isStaff();
   let liveBlock="";
-  if(me&&en){const lv=await DB.myLive(id);if(lv.length)liveBlock=`<div class="card" style="margin-bottom:16px;border-color:var(--gold)"><h3>حصص لايف جاية (${lv.length})</h3>${lv.map(x=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="display:block;line-height:1.6">${esc(x.title)}</b><div class="row" style="margin-top:8px;gap:8px"><span class="mini" dir="rtl">${fdate(x.starts_at)} - ${new Date(+x.starts_at).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}</span><span class="sp"></span>${x.url?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(x.url)}">ادخل الحصة</a>`:`<span class="pill">قريب</span>`}</div></div>`).join("")}</div>`}
+  if(me&&en){const lv=await DB.myLive(id);if(lv.length)liveBlock=`<div class="card" style="margin-bottom:16px;border-color:var(--gold)"><h3>حصص لايف جاية (${lv.length})</h3>${lv.map(x=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="display:block;line-height:1.6">${esc(x.title)}</b><div class="row" style="margin-top:8px;gap:8px"><span class="mini" dir="rtl">${fdate(x.starts_at)} - ${new Date(+x.starts_at).toLocaleTimeString("ar-EG-u-nu-latn",{hour:"2-digit",minute:"2-digit"})}</span><span class="sp"></span>${x.url?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(x.url)}">ادخل الحصة</a>`:`<span class="pill">قريب</span>`}</div></div>`).join("")}</div>`}
   let payBlock="";
   if(me&&!en&&!DB.isStaff()&&!c.is_free){const mp=(await DB.myPayments()).filter(x=>x.course_id===id);const pend=mp.find(x=>x.status==="pending"),rej=mp.find(x=>x.status==="rejected");
     payBlock=`<div class="card" style="margin-bottom:16px"><h3>اشترك بالتحويل (فودافون كاش / إنستاباي)</h3><p class="mini" style="margin:6px 0 10px;white-space:pre-wrap">${esc(C.PAYMENT_INFO||"")}</p><p class="mini" style="margin-bottom:10px">حوّل المبلغ على رقم المدرس، وبعدها اكتب رقم العملية أو المرجع هنا وابعت الطلب. المدرس بيراجع ويأكد، والكورس بيتفتح لك على طول.</p>
