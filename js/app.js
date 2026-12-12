@@ -655,6 +655,41 @@ async function startPlatform(){
   };
 }
 
+function seoHead(cs){
+  try{
+    const brand=(C.BRAND||"منصة تعليمية").trim();
+    const tname=(C.TEACHER_NAME||"").trim();
+    const subj=(C.SUBJECTS||[]).filter(Boolean).join(" و ");
+    const grade=(C.GRADE||"").trim();
+    const title=brand+(tname?" - "+tname:"")+(subj?" | "+subj:"")+(grade?" "+grade:"");
+    const desc=(C.BIO||"").trim()||("منصة "+brand+" التعليمية: كورسات"+(subj?" في "+subj:"")+"، دروس فيديو، كويزات بتصحيح فوري، ومتابعة تقدم للطالب وولي الأمر.");
+    const url=location.origin+location.pathname+(DB.tenantSlug()?("?t="+DB.tenantSlug()):"");
+    const img=location.origin+location.pathname+"assets/hero.jpg";
+    const set=(sel,attrs)=>{let el=document.head.querySelector(sel);if(!el){el=document.createElement(sel.startsWith("meta")?"meta":"link");document.head.appendChild(el)}Object.entries(attrs).forEach(([k,v])=>{if(k==="content"||k==="href")el.setAttribute(k,v);else el.setAttribute(k,v)})};
+    document.title=title;
+    set('meta[name="description"]',{name:"description",content:desc.slice(0,300)});
+    set('meta[property="og:title"]',{property:"og:title",content:title});
+    set('meta[property="og:description"]',{property:"og:description",content:desc.slice(0,300)});
+    set('meta[property="og:type"]',{property:"og:type",content:"website"});
+    set('meta[property="og:url"]',{property:"og:url",content:url});
+    set('meta[property="og:image"]',{property:"og:image",content:img});
+    set('meta[name="twitter:card"]',{name:"twitter:card",content:"summary_large_image"});
+    set('meta[name="twitter:title"]',{name:"twitter:title",content:title});
+    set('meta[name="twitter:description"]',{name:"twitter:description",content:desc.slice(0,200)});
+    set('link[rel="canonical"]',{rel:"canonical",href:url});
+    const ld={"@context":"https://schema.org","@type":"EducationalOrganization",name:brand,url:url,
+      description:desc.slice(0,300),image:img,
+      founder:tname?{"@type":"Person",name:tname}:undefined,
+      hasOfferCatalog:{"@type":"OfferCatalog",name:"الكورسات",itemListElement:(cs||[]).slice(0,20).map(c=>({
+        "@type":"Course",name:c.title,description:(c.desc||"").slice(0,200),
+        provider:{"@type":"EducationalOrganization",name:brand},
+        offers:{"@type":"Offer",price:String(c.price||"").replace(/[^0-9.]/g,"")||"0",priceCurrency:"EGP",availability:"https://schema.org/InStock"}
+      }))}};
+    let j=document.getElementById("ldjson");if(!j){j=document.createElement("script");j.type="application/ld+json";j.id="ldjson";document.head.appendChild(j)}
+    j.textContent=JSON.stringify(ld);
+  }catch(e){}
+}
+
 async function route(){
   if(window.DB&&DB.needsLink&&DB.needsLink()){
     const hh=location.hash||"#/";
@@ -667,6 +702,7 @@ async function route(){
   if(!$app.innerHTML.trim())$app.innerHTML='<div style="display:grid;place-items:center;min-height:70vh;color:var(--mute)">جاري التحميل...</div>';
   const [st,,sok]=await Promise.all([DB.settings(),refreshMe(),DB.sessionOk()]);
   Object.assign(C,BASE,st);applyTheme();
+  try{if(!window.__seoDone){window.__seoDone=1;seoHead(await DB.courses().catch(()=>[]))}}catch(e){}
   const h=location.hash.replace(/^#\/?/,"").split("/");const [p,a,b]=h;
   if(me&&!sok){await DB.logout();me=null;toast("اتسجل دخول من جهاز تاني، سجل دخول من جديد");location.hash="#/login";return}
   try{
