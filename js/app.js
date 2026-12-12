@@ -627,6 +627,7 @@ async function startPage(){
 function notFound(){shell(`<main class="page"><div class="wrap"><div class="card empty-state"><h2>الصفحة مش موجودة</h2><br><a class="btn" href="#/">الرئيسية</a></div></div></main>`,"")}
 
 async function startPlatform(){
+  const __b2=C.BRAND;C.BRAND="منصة المدرسين";
   shell(`<main class="page"><div class="wrap"><div class="form card"><h1 class="pt" style="text-align:center">اعمل منصتك</h1>
   <p class="crumb" style="text-align:center">دقيقة واحدة: اسم المنصة، اسمك، رقمك، وباسورد. وهتلاقي منصة كاملة بلينك خاص بيك.</p>
   <form id="spf">
@@ -639,7 +640,7 @@ async function startPlatform(){
   </form>
   <p class="mini" style="text-align:center;margin-top:12px">مجاني بالكامل: مفيش دفع ولا كارت. اللينك بيبقى بتاعك انت لوحدك.</p>
   </div></div></main>`,"me");
-  const __tb2=document.querySelector(".tabbar");if(__tb2)__tb2.remove();
+  const __tb2=document.querySelector(".tabbar");if(__tb2)__tb2.remove();C.BRAND=__b2;
   document.getElementById("spf").onsubmit=async e=>{
     e.preventDefault();const btn=e.target.querySelector("button");btn.disabled=true;
     const brand=document.getElementById("sp_brand").value.trim(),nm=document.getElementById("sp_name").value.trim();
