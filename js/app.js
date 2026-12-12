@@ -708,10 +708,28 @@ async function ownerPage(){
    <div class="card stat" style="padding:12px 6px"><b style="font-size:24px">${Math.round(tot)}</b><span style="font-size:12px">محصل (جنيه)</span></div>
    <div class="card stat" style="padding:12px 6px"><b style="font-size:24px">${Math.round(pend)}</b><span style="font-size:12px">معلق (جنيه)</span></div>
   </div>
-  ${list.map(t=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${esc(t.teacher||t.name)}</b><div class="mini" dir="ltr">${esc(t.phone||"")}</div><div class="mini">${t.students} طالب · ${t.courses} كورس · ${Math.round(+t.rev||0)} جنيه</div></div><span class="pill ${t.active?"ok":"bad"}">${t.active?"شغال":"موقوف"}</span><button class="btn sm ${t.active?"red":"ghost"}" data-tact="${t.id}" data-v="${t.active?0:1}">${t.active?"إيقاف":"تشغيل"}</button><a class="btn sm ghost" href="?t=${esc(t.slug)}">فتح</a></div></div>`).join("")||`<div class="empty-state">مفيش منصات لسه.</div>`}
+  ${list.map(t=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${esc(t.teacher||t.name)}</b><div class="mini" dir="ltr">${esc(t.phone||"")}</div><div class="mini">${t.students} طالب · ${t.courses} كورس · ${Math.round(+t.rev||0)} جنيه</div></div><span class="pill ${t.active?"ok":"bad"}">${t.active?"شغال":"موقوف"}</span><button class="btn sm ${t.active?"red":"ghost"}" data-tact="${t.id}" data-v="${t.active?0:1}">${t.active?"إيقاف":"تشغيل"}</button><a class="btn sm ghost" href="?t=${esc(t.slug)}">فتح</a><button class="btn sm dark" data-sup="${t.id}" data-slug="${esc(t.slug)}" data-nm="${esc(t.teacher||t.name)}">دخول دعم</button></div></div>`).join("")||`<div class="empty-state">مفيش منصات لسه.</div>`}
   </div></main>`,"owner");
   document.querySelectorAll(".tabbar,.bnav,.bottom-nav,footer").forEach(e=>e.remove());
   C.BRAND=__b3;
+  let SUP=null;try{SUP=JSON.parse(localStorage.getItem("support_mode")||"null")}catch(e){}
+  if(SUP&&SUP.sid){
+    const bar=document.createElement("div");
+    bar.className="wrap";
+    bar.innerHTML=`<div class="card" style="margin:12px 0;border-color:var(--gold)"><div class="row" style="flex-wrap:wrap;gap:8px"><span style="flex:1">انت في <b>وضع دعم</b> لمنصة ${esc(SUP.nm||"")} — بتشوف بس، وأي إجراء حساس متوقف.</span><a class="btn sm ghost" href="?t=${esc(SUP.slug||"")}" target="_blank" rel="noopener">افتح المنصة</a><button class="btn sm red" id="sup_end">إنهاء الدعم</button></div></div>`;
+    const wrapEl=document.querySelector("main.page .wrap"); if(wrapEl) wrapEl.insertBefore(bar,wrapEl.firstChild);
+    const eb=document.getElementById("sup_end");
+    if(eb) eb.onclick=async()=>{try{await DB.supportEnd(SUP.sid)}catch(e){}localStorage.removeItem("support_mode");toast("اتنهى وضع الدعم");window.APP.route()};
+  }
+  document.querySelectorAll("[data-sup]").forEach(b=>b.onclick=async()=>{
+    try{
+      const sid=await DB.supportStart(b.dataset.sup);
+      localStorage.setItem("support_mode",JSON.stringify({sid:sid,slug:b.dataset.slug,nm:b.dataset.nm,at:Date.now()}));
+      window.open("?t="+b.dataset.slug,"_blank");
+      toast("اتسجل دخول دعم — المنصة اتفتحت في تاب جديد");
+      window.APP.route();
+    }catch(x){toast(String(x&&x.message||x))}
+  });
   document.querySelectorAll("[data-tact]").forEach(b=>b.onclick=async()=>{const on=b.dataset.v==="1";
     if(!confirm(on?"تشغيل المنصة؟":"إيقاف المنصة؟ الطلاب مش هيقدروا يدخلوها."))return;
     try{await DB.t_setTeacherActive(b.dataset.tact,on);toast(on?"اتشغلت":"اتوقفت");window.APP.route()}catch(x){toast(String(x))}});
