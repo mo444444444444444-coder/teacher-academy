@@ -164,10 +164,10 @@ async function courses(){
 
 async function notifPage(){
   const ns=await DB.notifications();
-  const ico={hw:"&#128221;",expire:"&#8987;",live:"&#127909;",ann:"&#128226;"};
+  const lbl={hw:"واجب",expire:"اشتراك",live:"حصة لايف",ann:"إعلان"};
   shell(`<main class="page"><div class="wrap"><h1 class="pt">الإشعارات</h1>
   <div class="crumb">${ns.length?ns.length+" إشعار":"مفيش إشعارات لسه"}</div>
-  ${ns.map(x=>`<a class="q-item" href="${esc(x.href||"#/")}" style="display:block;margin-bottom:10px"><div class="row" style="gap:8px"><span style="font-size:20px">${ico[x.kind]||"&#128276;"}</span><b style="flex:1">${esc(x.title||"")}</b><span class="mini">${x.at?fdate(+x.at):""}</span></div>${x.body?`<p class="mini" style="margin-top:6px">${esc(x.body)}</p>`:""}</a>`).join("")||`<div class="empty-state">هتلاقي هنا أي حاجة تخصك: واجب متصحح، حصة لايف، أو اشتراك قرب يخلص.</div>`}
+  ${ns.map(x=>`<a class="q-item" href="${esc(x.href||"#/")}" style="display:block;margin-bottom:10px"><div class="row" style="gap:8px"><span class="pill ${x.kind==="expire"?"bad":(x.kind==="live"?"gold":"")}">${lbl[x.kind]||"إشعار"}</span><b style="flex:1">${esc(x.title||"")}</b><span class="mini">${x.at?fdate(+x.at):""}</span></div>${x.body?`<p class="mini" style="margin-top:6px">${esc(x.body)}</p>`:""}</a>`).join("")||`<div class="empty-state">هتلاقي هنا أي حاجة تخصك: واجب متصحح، حصة لايف، أو اشتراك قرب يخلص.</div>`}
   </div></main>${footer()}`,"notif");
   DB.notifSeen().then(()=>{const b=document.getElementById("nbadge");if(b)b.style.display="none"}).catch(()=>{});
 }
