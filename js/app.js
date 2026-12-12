@@ -338,7 +338,7 @@ async function authPage(mode){
    <label class="f">رقم الموبايل</label><input class="inp" id="ph" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" required>
    <label class="f">الباسورد</label><input class="inp" id="pw" type="password" autocomplete="${su?"new-password":"current-password"}" dir="ltr" required>
    <div id="em"></div><button class="btn" style="width:100%;margin-top:14px">${su?"إنشاء الحساب":"دخول"}</button></form>
-   <p style="text-align:center;margin-top:16px" class="mini">${su?`عندك حساب؟ <a href="#/login" style="color:var(--gold);font-weight:700">سجل دخول</a>`:`معندكش حساب؟ <a href="#/signup" style="color:var(--gold);font-weight:700">سجل الآن</a>`}<br><a href="#/teacher-login" style="color:var(--mute)">دخول المدرس</a></p></div></div></main>`,"me");
+   <p style="text-align:center;margin-top:16px" class="mini">${su?`عندك حساب؟ <a href="#/login" style="color:var(--gold);font-weight:700">سجل دخول</a>`:`معندكش حساب؟ <a href="#/signup" style="color:var(--gold);font-weight:700">سجل الآن</a>`}</p></div></div></main>`,"me");
   document.getElementById("af").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;
     try{await (su?DB.signup({name:document.getElementById("nm").value,phone:document.getElementById("ph").value,password:document.getElementById("pw").value}):DB.login({phone:document.getElementById("ph").value,password:document.getElementById("pw").value}));await refreshMe();toast("أهلاً بيك ");location.hash="#/courses"}
     catch(x){document.getElementById("em").innerHTML=`<div class="err">${esc(x)}</div>`;b.disabled=false}};
