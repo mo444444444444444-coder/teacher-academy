@@ -695,6 +695,33 @@ async function route(){
   }catch(e){console.error(e);shell(`<main class="page"><div class="wrap"><div class="err">حصل خطأ، جرب تاني.</div></div></main>`,"")}
 }
 window.addEventListener("hashchange",route);
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+function bar(text,onClick,opt){opt=opt||{};
+  if(document.getElementById("pbar"))return;
+  const d=document.createElement("div");d.id="pbar";
+  d.style.cssText="position:fixed;inset-inline:12px;bottom:86px;z-index:60;background:linear-gradient(135deg,#e8c76a,#e8b84a);color:#1a1203;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
+  d.innerHTML=`<span style="flex:1">${text}</span><button id="pbok" style="background:#1a1203;color:#f3d27a;border:0;border-radius:10px;padding:8px 12px;font-weight:800">${opt.label||"تحديث"}</button><button id="pbx" aria-label="إغلاق" style="background:transparent;border:0;color:#1a1203;font-size:20px;line-height:1">&#215;</button>`;
+  document.body.appendChild(d);
+  d.querySelector("#pbok").onclick=()=>{d.remove();if(onClick)onClick()};
+  d.querySelector("#pbx").onclick=()=>{d.remove();if(opt.dismiss)opt.dismiss()};
+}
+window.__bar=bar;
+let __ip=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();__ip=e;
+  if(localStorage.getItem("acad_install")==="1")return;
+  bar("ثبّت المنصة على موبايلك وافتحها زي أي تطبيق",async()=>{
+    try{__ip.prompt();const r=await __ip.userChoice;if(r&&r.outcome==="accepted")localStorage.setItem("acad_install","1")}catch(e){}
+    __ip=null;
+  },{label:"تثبيت",dismiss:()=>localStorage.setItem("acad_install","1")});
+});
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(sessionStorage.getItem("acad_reloaded")==="1")return;
+      bar("المنصة اتحدثت، اضغط لإعادة التحميل",()=>{sessionStorage.setItem("acad_reloaded","1");location.reload()},{label:"إعادة تحميل"});
+    });
+    reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;
+      w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)bar("فيه تحديث جديد للمنصة",()=>location.reload(),{label:"تحديث"});});});
+  }).catch(()=>{});
+}
 })();
 
