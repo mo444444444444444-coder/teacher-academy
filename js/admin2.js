@@ -63,7 +63,7 @@ XT.parents=async()=>{
   const link=s=>location.origin+location.pathname+"#/parent/"+s.token;
   const msg=s=>`تقرير ${s.name} الأسبوعي على ${C.BRAND}: خلص ${s.lessons7||0} درس، وعمل ${s.quizzes7||0} كويز بمتوسط ${s.quizzes7?(s.avg7||0)+"%":"-"}. حضور ${s.present7||0} وغياب ${s.absent7||0}. تقرير المتابعة الكامل: ${link(s)}`;
   return `<div class="row" style="margin-bottom:12px"><h3 style="margin:0">أولياء الأمور (${PARENTS.length} طالب)</h3><span class="sp"></span><button class="btn sm ghost" onclick="XT.parentsCSV()">تصدير CSV</button></div>
-  <div class="grid g3"><div class="card stat"><b>${PARENTS.length}</b><span>طلاب</span></div><div class="card stat"><b>${need.length}</b><span>مفتحوش حاجة الأسبوع ده</span></div><div class="card stat"><b>${absent.length}</b><span>عندهم غياب</span></div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="card stat" style="padding:12px 6px"><b style="font-size:26px">${PARENTS.length}</b><span style="font-size:12px">طلاب</span></div><div class="card stat" style="padding:12px 6px"><b style="font-size:26px">${need.length}</b><span style="font-size:12px">مفتحوش حاجة</span></div><div class="card stat" style="padding:12px 6px"><b style="font-size:26px">${absent.length}</b><span style="font-size:12px">عندهم غياب</span></div></div>
   <div class="scroll-x" style="margin-top:14px"><table class="t"><tr><th>الطالب</th><th>آخر ٧ أيام</th><th>الحضور</th><th>التقدم</th><th>ولي الأمر</th></tr>
   ${PARENTS.map(s=>`<tr><td><b>${esc(s.name||"")}</b><br><span class="mini" dir="ltr">${esc(s.phone||"")}</span></td>
     <td>${s.lessons7||0} درس · ${s.quizzes7||0} كويز${s.quizzes7?` · ${s.avg7}%`:""}</td>
