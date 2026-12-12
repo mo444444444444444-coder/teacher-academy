@@ -713,6 +713,7 @@ async function ownerPage(){
   document.querySelectorAll(".tabbar,.bnav,.bottom-nav,footer").forEach(e=>e.remove());
   C.BRAND=__b3;
   let SUP=null;try{SUP=JSON.parse(localStorage.getItem("support_mode")||"null")}catch(e){}
+  if(!(SUP&&SUP.sid)){try{const o=await DB.supportOpen();if(o&&o.sid){SUP=o;localStorage.setItem("support_mode",JSON.stringify(o))}}catch(e){}}
   if(SUP&&SUP.sid){
     const bar=document.createElement("div");
     bar.className="wrap";
