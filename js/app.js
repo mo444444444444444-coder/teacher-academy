@@ -31,7 +31,7 @@ function shell(inner,active){
    <a href="#/courses" class="hide-m ${active==="courses"?"on":""}">الكورسات</a><a href="#/leaderboard" class="hide-m ${active==="lb"?"on":""}">لوحة الشرف</a>
    ${me?`<a href="#/me" class="hide-m ${active==="me"?"on":""}">حسابي</a>`:""}
    ${teacher?`<a href="#/teacher" class="hide-m ${active==="teacher"?"on":""}">${DB.role()==="owner"?"لوحة المدرس":"لوحة الفريق"}</a>`:""}
-   <button id="th" aria-label="الوضع الليلي" title="الوضع الليلي"></button>${me||teacher?`<button id="lo">خروج</button>`:`<a href="#/login" class="on">دخول</a>`}
+   ${me?`<a href="#/notifications" id="nb" aria-label="الإشعارات" title="الإشعارات" style="position:relative;display:inline-flex;align-items:center;padding:0 6px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i id="nbadge" style="display:none;position:absolute;top:-2px;inset-inline-start:-2px;background:var(--bad);color:#fff;border-radius:99px;font-size:10px;padding:1px 5px;font-style:normal">0</i></a>`:""}<button id="th" aria-label="الوضع الليلي" title="الوضع الليلي"></button>${me||teacher?`<button id="lo">خروج</button>`:`<a href="#/login" class="on">دخول</a>`}
   </nav>`;
   const tb=`<div class="tabbar">
     <a href="#/" class="${active==="home"?"on":""}"><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10H3z"/></svg></b>الرئيسية</a>
@@ -45,6 +45,7 @@ function shell(inner,active){
   const th=document.getElementById("th");if(th)th.onclick=()=>{localStorage.setItem("acad_theme",document.documentElement.dataset.theme==="dark"?"light":"dark");applyTheme()};
   const lo=document.getElementById("lo");if(lo)lo.onclick=async()=>{await DB.logout();me=null;location.hash="#/";toast("تم تسجيل الخروج")};
   window.scrollTo(0,0);
+  if(me){DB.notifUnread().then(n=>{const b=document.getElementById("nbadge");if(b&&n>0){b.textContent=n>9?"9+":n;b.style.display="inline-block"}}).catch(()=>{})}
 }
 window.APP.shell=shell;
 const demoNote=()=>DB.demo?`<div class="note">وضع التجربة: البيانات محفوظة على جهازك بس، ومحدش تاني هيشوفها. بعد ربط قاعدة البيانات هتبقى حقيقية لكل الطلاب.</div>`:"";
@@ -159,6 +160,16 @@ async function courses(){
   ${bunBlock}<div class="grid g3">${cs.map(courseCard).join("")||`<div class="empty-state">لسه مفيش كورسات.</div>`}</div></div></main>${footer()}`,"courses");
   const csf=document.getElementById("csf");if(csf)csf.onsubmit=e=>{e.preventDefault();const v=document.getElementById("csq").value.trim();if(v.length>1)location.hash="#/search?q="+encodeURIComponent(v)};
   document.querySelectorAll("form[data-bundle]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const m=f.querySelector("[data-msg]");try{await DB.requestBundlePayment(f.dataset.bundle,f.querySelector("[data-ref]").value,f.querySelector("[data-amt]").value,"طلب حزمة");m.innerHTML=`<div class="okmsg">اتبعت الطلب، مستني تأكيد المدرس.</div>`;toast("اتبعت طلب الحزمة")}catch(x){m.innerHTML=`<div class="err">${esc(String(x))}</div>`}});
+}
+
+async function notifPage(){
+  const ns=await DB.notifications();
+  const ico={hw:"&#128221;",expire:"&#8987;",live:"&#127909;",ann:"&#128226;"};
+  shell(`<main class="page"><div class="wrap"><h1 class="pt">الإشعارات</h1>
+  <div class="crumb">${ns.length?ns.length+" إشعار":"مفيش إشعارات لسه"}</div>
+  ${ns.map(x=>`<a class="q-item" href="${esc(x.href||"#/")}" style="display:block;margin-bottom:10px"><div class="row" style="gap:8px"><span style="font-size:20px">${ico[x.kind]||"&#128276;"}</span><b style="flex:1">${esc(x.title||"")}</b><span class="mini">${x.at?fdate(+x.at):""}</span></div>${x.body?`<p class="mini" style="margin-top:6px">${esc(x.body)}</p>`:""}</a>`).join("")||`<div class="empty-state">هتلاقي هنا أي حاجة تخصك: واجب متصحح، حصة لايف، أو اشتراك قرب يخلص.</div>`}
+  </div></main>${footer()}`,"notif");
+  DB.notifSeen().then(()=>{const b=document.getElementById("nbadge");if(b)b.style.display="none"}).catch(()=>{});
 }
 
 async function searchPage(){
@@ -623,6 +634,7 @@ async function route(){
     if(!p) return home();
     if(p.split("?")[0]==="courses") return courses();
     if(p.split("?")[0]==="search") return searchPage();
+    if(p==="notifications") return notifPage();
     if(p==="course") return course(a);
     if(p==="lesson") return lesson(a);
     if(p==="quiz") return quiz(a);
