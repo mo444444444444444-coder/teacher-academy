@@ -119,8 +119,9 @@ table.t th,table.t td{padding:11px 13px;text-align:right;border-bottom:1px solid
 table.t th{background:var(--surface2);color:var(--gold);font-size:14px}
 .tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;margin-bottom:20px;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding-inline:4px;scroll-snap-type:x proximity}
 .tabs::-webkit-scrollbar{display:none}
-.tabs.sub{margin-top:-14px}
-.tabs.sub a{font-size:13px;padding:6px 13px;background:transparent;border-color:var(--line)}
+.tabs.sub{margin-top:-12px;gap:2px}
+.tabs.sub a{font-size:12.5px;padding:3px 10px;background:transparent!important;border-color:transparent!important;color:var(--mute);font-weight:600}
+.tabs.sub a.on{color:var(--gold);font-weight:800;background:transparent!important}
 .tabs a{flex:0 0 auto;scroll-snap-align:start;padding:9px 18px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-weight:700;white-space:nowrap;font-size:15px;color:var(--mute);transition:.2s}
 .tabs a:hover{color:var(--head);border-color:var(--line2)}
 .tabs a.on{background:linear-gradient(135deg,var(--goldl),var(--gold));color:#1a1203;border-color:transparent}
