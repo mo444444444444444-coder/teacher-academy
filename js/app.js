@@ -156,7 +156,7 @@ async function courses(){
      <form data-bundle="${b.id}" style="margin-top:10px"><label class="f">رقم أو مرجع التحويل</label><input class="inp" data-ref dir="ltr" required placeholder="مثال: 1234 أو اسمك"><label class="f">المبلغ (جنيه)</label><input class="inp" data-amt inputmode="numeric" value="${esc(b.price||"")}"><button class="btn sm" style="margin-top:10px">ابعت الطلب</button><div class="mini" data-msg style="margin-top:6px"></div></form></details>`
      :`<a class="btn sm" href="#/login" style="margin-top:8px">سجل دخول واطلبها</a>`}
   </div>`).join("")}</div>`:"";
-  shell(`<main class="page"><div class="wrap"><h1 class="pt">الكورسات</h1><div class="crumb">اختار الكورس اللي عايزه</div>${demoNote()}${hasDemo?`<div class="note">الكورسات اللي تحت تجريبية للعرض، وهتتشال لوحدها أول ما حساب المدرس يتعمل.</div>`:""}${subs.length>1?`<div class="tabs"><a href="#/courses" class="${subj?"":"on"}">الكل</a>${subs.map(x=>`<a href="#/courses?s=${encodeURIComponent(x)}" class="${x===subj?"on":""}">${esc(x)}</a>`).join("")}</div>`:""}
+  shell(`<main class="page"><div class="wrap"><h1 class="pt">الكورسات</h1><div class="crumb">اختار الكورس اللي عايزه</div>${demoNote()}${hasDemo?`<div class="note">الكورسات اللي تحت معمولة للعرض، وهتتشال لوحدها أول ما حساب المدرس يتعمل.</div>`:""}${subs.length>1?`<div class="tabs"><a href="#/courses" class="${subj?"":"on"}">الكل</a>${subs.map(x=>`<a href="#/courses?s=${encodeURIComponent(x)}" class="${x===subj?"on":""}">${esc(x)}</a>`).join("")}</div>`:""}
   <form id="csf" class="row" style="gap:8px;margin-bottom:14px"><input class="inp sp" id="csq" placeholder="ابحث عن كورس أو درس" aria-label="بحث"><button class="btn sm">بحث</button></form>
   ${bunBlock}<div class="grid g3">${cs.map(courseCard).join("")||`<div class="empty-state">لسه مفيش كورسات.</div>`}</div></div></main>${footer()}`,"courses");
   const csf=document.getElementById("csf");if(csf)csf.onsubmit=e=>{e.preventDefault();const v=document.getElementById("csq").value.trim();if(v.length>1)location.hash="#/search?q="+encodeURIComponent(v)};
@@ -451,7 +451,7 @@ async function teacher(tab,arg){
     const site=location.origin+location.pathname+"?t="+encodeURIComponent(DB.tenantSlug()||"");
     body=`<div class="row" style="margin-bottom:12px;align-items:center"><span class="sp"></span><button class="btn" id="nc">+ أضف كورس</button></div>
     <div class="lesson-list">${cs.map(c=>`<a class="lrow" href="#/teacher/courses/${c.id}"><span class="n">&#9654;</span><span class="t">${esc(c.title)}</span><span class="mini">${(+c.price>0)?esc(String(c.price))+" جنيه":"مجاني"}</span></a>`).join("")||`<div class="empty-state">مفيش كورسات لسه. اضغط «+ أضف كورس» وابدأ.</div>`}</div>
-    <div class="card" style="margin-top:16px"><h3>لينك منصتك</h3><p class="mini" style="margin:4px 0 10px">ده اللينك اللي تبعته للطلاب. يفتح على أي موبايل من غير تحميل.</p><input type="hidden" id="shl" value="${esc(site)}"><div class="inp" dir="ltr" style="font-size:12px;text-align:left;word-break:break-all;line-height:1.7;-webkit-user-select:all;user-select:all">${esc(site)}</div><div class="row" style="margin-top:10px"><button class="btn sm" id="shc">نسخ اللينك</button><a class="btn sm dark" target="_blank" rel="noopener" id="shw" href="${wa("","لينك منصتنا: "+site)}">إرسال على واتساب</a></div></div>`;
+    <div class="card" style="margin-top:16px"><h3>لينك منصتك</h3><p class="mini" style="margin:4px 0 10px">ده اللينك اللي تبعته للطلاب. يفتح على أي موبايل من غير تحميل.</p><input type="hidden" id="shl" value="${esc(site)}"><div class="inp" dir="ltr" title="${esc(site)}" style="font-size:11.5px;text-align:left;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;-webkit-user-select:all;user-select:all">${esc(site)}</div><div class="row" style="margin-top:10px"><button class="btn sm" id="shc">نسخ اللينك</button><a class="btn sm dark" target="_blank" rel="noopener" id="shw" href="${wa("","لينك منصتنا: "+site)}">إرسال على واتساب</a></div></div>`;
   }
   if(tab==="courses"){
     if(arg){const c=cs.find(x=>x.id===arg);const ls=await DB.lessons(arg);
@@ -520,11 +520,11 @@ function wireTeacher(tab,arg,cs){
   const shc=$("shc"); if(shc) shc.onclick=copySite;
   const shc2=$("shc2"); if(shc2) shc2.onclick=copySite;
   const rdemo=$("rdemo"); if(rdemo) rdemo.onclick=async()=>{
-    if(!confirm("مسح كل المحتوى التجريبي؟ محتواك الحقيقي مش هيتأثر.")) return;
+    if(!confirm("مسح كل محتوى العرض؟ محتواك الحقيقي مش هيتأثر.")) return;
     const list=(cs||await DB.courses()).filter(c=>c.is_demo);
     for(const c of list) await DB.t_delCourse(c.id);
     try{const an=await DB.announcements(); for(const a of an) if(a.is_demo) await DB.t_delAnnouncement(a.id)}catch(e){}
-    toast("اتمسح المحتوى التجريبي"); teacher("home")};
+    toast("اتمسح محتوى العرض"); teacher("home")};
   const shw=$("shw"); if(shw) shw.onclick=()=>{markShared()};
   const rs=$("rs"); if(rs) rs.onclick=async()=>{if(confirm("متأكد؟ هيمسح كل بيانات التجربة")){await DB.t_resetDemo();toast("تم");teacher("home")}};
   const nc=$("nc"); if(nc) nc.onclick=async()=>{const c=await DB.t_saveCourse({title:"كورس جديد",desc:"",grade:C.GRADE,subject:(C.SUBJECTS||[""])[0]});location.hash="#/teacher/courses/"+c.id};
