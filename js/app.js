@@ -430,7 +430,16 @@ async function teacher(tab,arg){
   if(ROLETABS&&!ROLETABS.some(t=>t[0]===tab)&&!(tab==="teachers"&&isAdmin)){location.hash="#/teacher/"+ROLETABS[0][0];return}
   const tabs=ROLETABS||[["home","نظرة عامة"],["courses","الكورسات والدروس"],["quizzes","الكويزات"],["codes","أكواد الاشتراك"],["students","الطلاب"],["questions","أسئلة الطلاب"],["announce","الإعلانات"],["homework","الواجبات"],["settings","الهوية والإعدادات"]];
   if(isAdmin&&!tabs.some(t=>t[0]==="teachers")) tabs.splice(1,0,["teachers","المدرسين"]);
-  const head=`<main class="page"><div class="wrap"><h1 class="pt">${tab==="home"?"كورساتك":"لوحة تحكم المدرس"}</h1>${demoNote()}<div class="tabs">${tabs.map(t=>`<a href="#/teacher/${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</a>`).join("")}</div>`;
+  const GROUPS=[["g-courses","كورساتك",["home","courses","quizzes","homework","essays","live"]],
+    ["g-students","طلابي",["students","attendance","parents","questions","announce","reports"]],
+    ["g-money","فلوسي",["payments","codes","bundles","store"]],
+    ["g-settings","إعدادات",["settings","theme","staff","teachers"]]];
+  const allowed=k=>tabs.find(t=>t[0]===k);
+  const grp=GROUPS.map(g=>[g[0],g[1],g[2].filter(allowed)]).filter(g=>g[2].length);
+  let cur=grp.find(g=>g[2].includes(tab))||grp[0];
+  const gHead=`<div class="tabs">${grp.map(g=>`<a href="#/teacher/${g[2][0]}" class="${cur[0]===g[0]?"on":""}">${g[1]}</a>`).join("")}</div>`;
+  const sub=(cur[2].length>1)?`<div class="tabs sub">${cur[2].map(k=>`<a href="#/teacher/${k}" class="${tab===k?"on":""}">${allowed(k)[1]}</a>`).join("")}</div>`:"";
+  const head=`<main class="page"><div class="wrap"><h1 class="pt">${cur[1]}</h1>${demoNote()}${gHead}${sub}`;
   let body="";
   const cs=await DB.courses();
   if(tab==="teachers"&&isAdmin){
@@ -440,7 +449,7 @@ async function teacher(tab,arg){
   }
   if(tab==="home"&&DB.role()==="owner"||tab==="home"&&DB.role()==="assistant"){
     const site=location.origin+location.pathname+"?t="+encodeURIComponent(DB.tenantSlug()||"");
-    body=`<div class="row" style="margin-bottom:12px;align-items:center"><h2 style="margin:0;font-size:20px">كورساتك</h2><span class="sp"></span><button class="btn" id="nc">+ أضف كورس</button></div>
+    body=`<div class="row" style="margin-bottom:12px;align-items:center"><span class="sp"></span><button class="btn" id="nc">+ أضف كورس</button></div>
     <div class="lesson-list">${cs.map(c=>`<a class="lrow" href="#/teacher/courses/${c.id}"><span class="n">&#9654;</span><span class="t">${esc(c.title)}</span><span class="mini">${(+c.price>0)?esc(String(c.price))+" جنيه":"مجاني"}</span></a>`).join("")||`<div class="empty-state">مفيش كورسات لسه. اضغط «+ أضف كورس» وابدأ.</div>`}</div>
     <div class="card" style="margin-top:16px"><h3>لينك منصتك</h3><p class="mini" style="margin:4px 0 10px">ده اللينك اللي تبعته للطلاب. يفتح على أي موبايل من غير تحميل.</p><input type="hidden" id="shl" value="${esc(site)}"><div class="inp" dir="ltr" style="font-size:12px;text-align:left;word-break:break-all;line-height:1.7;-webkit-user-select:all;user-select:all">${esc(site)}</div><div class="row" style="margin-top:10px"><button class="btn sm" id="shc">نسخ اللينك</button><a class="btn sm dark" target="_blank" rel="noopener" id="shw" href="${wa("","لينك منصتنا: "+site)}">إرسال على واتساب</a></div></div>`;
   }
