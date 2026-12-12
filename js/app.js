@@ -659,7 +659,7 @@ async function startPlatform(){
 
 function seoHead(cs){
   try{
-    const brand=(C.BRAND||"منصة تعليمية").trim();
+    const brand=(DB.tenantSlug()?(C.BRAND||"منصة تعليمية"):"منصة المدرسين").trim();
     const tname=(C.TEACHER_NAME||"").trim();
     const subj=(C.SUBJECTS||[]).filter(Boolean).join(" و ");
     const grade=(C.GRADE||"").trim();
