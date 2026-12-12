@@ -316,3 +316,9 @@ a.card.course:hover .thumb svg{transform:scale(1.12)}.course .thumb svg{transiti
 .wmx{position:absolute;z-index:3;pointer-events:none;color:rgba(255,255,255,.85);font-weight:600;font-size:14px;line-height:1;direction:ltr;letter-spacing:.3px;text-shadow:0 1px 2px rgba(0,0,0,.7);bottom:12%;left:8%;opacity:0;animation:wmx 100s ease-in-out infinite;animation-delay:3s;white-space:nowrap}
 @keyframes wmx{0%{opacity:0;left:8%}5%{opacity:.3}25%{left:60%}50%{left:16%}75%{left:66%}95%{opacity:.3}100%{opacity:0;left:8%}}
 @media(max-width:560px){.wmx{font-size:13px;bottom:14%}}
+/* v83: مساحة آمنة تحت كل صفحة عشان الناڤ السفلي مايقطعش المحتوى */
+@media(max-width:900px){
+  main.page{padding-bottom:108px}
+  footer{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  footer .fcopy{padding-bottom:40px}
+}
