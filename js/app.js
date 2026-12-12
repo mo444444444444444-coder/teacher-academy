@@ -332,7 +332,7 @@ async function quiz(id){
 async function authPage(mode){
   const su=mode==="signup";
   let hasOwner=false;try{const ci=await DB.catalogInfo();hasOwner=!!(ci&&ci.has_owner)}catch(e){}
-  window.__GATE=!su;const gate=su?"":`<div class="card" style="margin-bottom:16px"><h3>ادخل من هنا</h3><p class="mini" style="margin:6px 0 10px">اختار انت مين عشان توصلك الصفحة الصح.</p><div style="display:grid;gap:10px"><a class="btn" href="#/login">دخول الطالب</a><a class="btn ghost" href="#/teacher-login">دخول المدرس</a>${hasOwner?"":`<a class="btn ghost" href="#/teacher-signup">اعمل حساب مدرس</a>`}</div></div>`;
+  window.__GATE=!su;const gate=su?"":`<div class="card" style="margin-bottom:16px"><h3>ادخل من هنا</h3><p class="mini" style="margin:6px 0 10px">اختار انت مين عشان توصلك الصفحة الصح.</p><div style="display:grid;gap:10px"><a class="btn" href="#/login">دخول الطالب</a>${hasOwner?"":`<a class="btn ghost" href="#/teacher-signup">اعمل حساب مدرس</a>`}</div></div>`;
   shell(`<main class="page"><div class="wrap">${gate}<div class="form card"><h1 class="pt" style="text-align:center">${su?"إنشاء حساب":"تسجيل الدخول"}</h1><p class="crumb" style="text-align:center">${su?"سجل ببياناتك وابدأ المذاكرة":"أهلاً بيك تاني"}</p>${demoNote()}
    <form id="af">${su?`<label class="f">الاسم الثلاثي</label><input class="inp" id="nm" autocomplete="name" required>`:""}
    <label class="f">رقم الموبايل</label><input class="inp" id="ph" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" required>
@@ -434,7 +434,8 @@ async function teacher(tab,arg){
   const cs=await DB.courses();
   if(tab==="teachers"&&isAdmin){
     const list=await DB.t_teachers();
-    body=`<div class="card"><div class="row"><h3>المدرسين</h3><span class="sp"></span><span class="pill gold">${list.length}</span></div><p class="mini" style="margin:6px 0 10px">قايمة المدرسين اللي ليهم لينك على المنصة. القايمة للعرض بس، وكل مدرس بيدير منصته بنفسه.</p>${list.length?list.map(t=>`<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:170px"><b>${esc(t.teacher||t.name)}</b><div class="mini">${esc(t.name)} · ${t.students} طالب · ${t.courses} كورس</div><div class="mini" dir="ltr" style="word-break:break-all">${esc(t.link)}</div></div><span class="pill ${t.active?"ok":""}">${t.active?"شغال":"موقوف"}</span></div>`).join(""):`<p class="mini">لسه مفيش مدرسين على لينك تاني.</p>`}</div>`;
+    const tot=list.reduce((a,t)=>a+(+t.rev||0),0),pend=list.reduce((a,t)=>a+(+t.pending||0),0);
+    body=`<div class="card"><div class="row"><h3>المنصات (${list.length})</h3><span class="sp"></span><span class="pill gold">${Math.round(tot)} جنيه محصل</span><span class="pill ${pend?"bad":"ok"}">${Math.round(pend)} معلق</span></div><p class="mini" style="margin:6px 0 10px">كل صف = منصة مدرس مستقلة. تقدر توقف منصة (الطلاب مش هيقدروا يدخلوها) أو ترجّعها.</p>${list.length?list.map(t=>`<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:170px"><b>${esc(t.teacher||t.name)}</b><div class="mini">${esc(t.name)} · ${t.students} طالب · ${t.courses} كورس · ${Math.round(+t.rev||0)} جنيه محصل${(+t.pending)?` · ${Math.round(+t.pending)} معلق`:""}</div><div class="mini" dir="ltr" style="word-break:break-all">${esc(t.link)}</div></div><span class="pill ${t.active?"ok":"bad"}">${t.active?"شغال":"موقوف"}</span><button class="btn sm ${t.active?"red":"ghost"}" data-tact="${t.id}" data-v="${t.active?0:1}">${t.active?"إيقاف":"تشغيل"}</button></div>`).join(""):`<p class="mini">لسه مفيش منصات تانية.</p>`}</div>`;
   }
   if(tab==="home"&&DB.role()==="owner"||tab==="home"&&DB.role()==="assistant"){
     const [st,qs,codes]=await Promise.all([DB.t_students(),DB.t_questions(),DB.t_codes()]);
@@ -558,6 +559,10 @@ function wireTeacher(tab,arg,cs){
     if(ses)ses.onclick=async()=>{const arr=[...document.querySelectorAll("#esl .eq")].map(t=>({q:t.value.trim()})).filter(x=>x.q.length>2);
       try{await DB.t_setQuizEssay(arg,arr);document.getElementById("esm2").innerHTML=`<div class="okmsg">اتحفظ ${arr.length} سؤال مقالي</div>`;toast("اتحفظت الأسئلة المقالية")}catch(x){document.getElementById("esm2").innerHTML=`<div class="err">${esc(String(x))}</div>`}};
   }
+  document.querySelectorAll("[data-tact]").forEach(b=>b.onclick=async()=>{
+    const on=b.dataset.v==="1";
+    if(!confirm(on?"تشغيل المنصة دي؟":"إيقاف المنصة دي؟ الطلاب مش هيقدروا يدخلوها."))return;
+    try{await DB.t_setTeacherActive(b.dataset.tact,on);toast(on?"المنصة اتشغلت":"المنصة اتوقفت");window.APP.route()}catch(x){toast(String(x))}});
   const qzf=$("qzf"); if(qzf){
     const q=window._quiz;
     const bind=()=>document.querySelectorAll(".rmq").forEach(b=>b.onclick=()=>{if(document.querySelectorAll(".qrow").length>1)b.closest(".qrow").remove()});bind();
