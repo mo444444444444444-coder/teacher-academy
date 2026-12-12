@@ -308,6 +308,7 @@ const D={
   async myEssay(qid){try{return (await rpc("my_essay",{p_quiz:qid}))||null}catch(e){return null}},
   async t_setQuizEssay(qid,essay){await rpc("t_set_quiz_essay",{p_quiz:qid,p_essay:essay})},
   async t_quizEssay(qid){try{return (await rpc("t_quiz_essay",{p_quiz:qid}))||[]}catch(e){return []}},
+  async staffSupportLog(){try{return (await rpc("staff_support_log"))||[]}catch(e){return []}},
   async t_essays(){return rpc("staff_essays")},
   async t_gradeEssay(id,grades,score,comment){await rpc("grade_essay",{p_id:id,p_grades:grades,p_score:score,p_comment:comment})},
   async notifications(){try{return (await rpc("my_notifications"))||[]}catch(e){return []}},
