@@ -193,6 +193,8 @@ async function course(id){
   const cpg=(me&&en)?await DB.courseProgress(id):null;
   const lockOf=lid=>cpg?((cpg.lessons||[]).find(x=>x.id===lid)||{}):{};
   const can=l=>en||l.free||DB.isStaff();
+  let liveBlock="";
+  if(me&&en){const lv=await DB.myLive(id);if(lv.length)liveBlock=`<div class="card" style="margin-bottom:16px;border-color:var(--gold)"><h3>حصص لايف جاية (${lv.length})</h3>${lv.map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap"><b style="flex:1">${esc(x.title)}</b><span class="mini">${new Date(+x.starts_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"})}</span>${x.url?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(x.url)}">ادخل الحصة</a>`:`<span class="pill">قريب</span>`}</div>`).join("")}</div>`}
   let payBlock="";
   if(me&&!en&&!DB.isStaff()&&!c.is_free){const mp=(await DB.myPayments()).filter(x=>x.course_id===id);const pend=mp.find(x=>x.status==="pending"),rej=mp.find(x=>x.status==="rejected");
     payBlock=`<div class="card" style="margin-bottom:16px"><h3>اشترك بالتحويل</h3><p class="mini" style="margin:6px 0 10px;white-space:pre-wrap">${esc(C.PAYMENT_INFO||"")}</p>
@@ -205,6 +207,7 @@ async function course(id){
    ${!en&&!DB.isStaff()?`<div class="card" style="margin-bottom:16px;border-color:var(--gold)"><h3>فعّل الكورس بكود الاشتراك</h3>
      ${me?`<form id="rf" class="row" style="margin-top:10px"><input class="inp sp" id="code" dir="ltr" placeholder="XXXX-XXXX" style="text-transform:uppercase;min-width:160px"><button class="btn">تفعيل</button></form><div id="rm"></div>`
      :`<p class="mini" style="margin:6px 0 10px">سجل دخول الأول علشان تفعّل الكود. أول درس مجاني للتجربة.</p><a class="btn" href="#/login">تسجيل الدخول</a>`}</div>`:""}
+   ${liveBlock}
    ${payBlock}
    <div class="lesson-list">${ls.map((l,i)=>{const d=pr.some(p=>p.lesson_id===l.id);const lp=lockOf(l.id);const open=can(l)&&!lp.locked;const best=lp.quiz_best||0;
    return `<a class="lrow ${d?"done":""}" href="${open?"#/lesson/"+l.id:"javascript:void 0"}" data-lock="${open?0:1}" data-need="${esc(lp.locked?(lp.need||""):"")}"><span class="n">${d?"&#10003;":i+1}</span><span class="t">${esc(l.title)}</span>${best?`<span class="pill ${best>=50?"ok":"gold"}">${best}%</span>`:""}${l.free&&!en?`<span class="pill ok">مجاني</span>`:""}${open?"":`<span class="lock" style="display:inline-flex;align-items:center;color:var(--mute)" title="${esc(lp.need?("مقفول - بعد كويز "+lp.need):"مقفول")}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>`}</a>`}).join("")||`<div class="empty-state">الدروس لسه هتتضاف.</div>`}</div>
