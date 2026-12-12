@@ -655,7 +655,7 @@ async function startPlatform(){
       location.replace(location.pathname+"?t="+encodeURIComponent(slug)+"#/teacher");
     }catch(x){
       const msg=String(x&&x.message?x.message:x);
-      if(/مربوط بمنصة|already/i.test(msg)){
+      if(/مربوط بمنصة|already|حساب المدرس/i.test(msg)){
         em.innerHTML=`<div class="card" style="border-color:var(--gold);margin-top:12px"><b>الرقم ده عنده منصة بالفعل</b><p class="mini" style="margin:8px 0 10px">سجّل دخولك بالرقم والباسورد بتوعك وهنوديك على منصتك على طول. لو الرقم مش بتاعك، استخدم رقم موبايل تاني.</p><a class="btn sm" href="#/teacher-login">سجّل دخول</a><a class="btn sm ghost" href="#/login" style="margin-inline-start:8px">دخول طالب</a></div>`;
       } else if(/already|مسجل|موجود/i.test(msg)){
         em.innerHTML=`<div class="card" style="border-color:var(--gold);margin-top:12px"><b>الرقم ده مسجل قبل كده</b><p class="mini" style="margin:8px 0 10px">جرّب تسجل دخول بالرقم والباسورد بتوعك، أو استخدم رقم موبايل تاني.</p><a class="btn sm" href="#/teacher-login">سجّل دخول</a></div>`;
