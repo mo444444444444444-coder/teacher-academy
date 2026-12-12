@@ -177,7 +177,7 @@ async function essayPage(id){
   if(b)b.onclick=async()=>{const a=es.map((x,i)=>(document.getElementById("es"+i).value||"").trim());
     if(a.some(v=>v.length<3)){document.getElementById("esm").innerHTML='<div class="err">اكتب إجابة لكل سؤال</div>';return}
     b.disabled=true;
-    try{await DB.submitEssay(id,a,es.length);document.getElementById("esm").innerHTML='<div class="okmsg">اتبعتت، مستني تصحيح المدرس.</div>';toast("اتبعتت الإجابات")}
+    try{await DB.submitEssay(id,a,10);document.getElementById("esm").innerHTML='<div class="okmsg">اتبعتت، مستني تصحيح المدرس.</div>';toast("اتبعتت الإجابات")}
     catch(x){b.disabled=false;document.getElementById("esm").innerHTML=`<div class="err">${esc(String(x))}</div>`}};
 }
 
