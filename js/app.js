@@ -714,6 +714,7 @@ async function landingPage(){
   <div style="margin-top:26px"><a class="btn ghost" href="#/start">ابدأ دلوقتي</a></div>
   </div></main>${footer()}`,"home");
   C.BRAND=__b;
+  const __tb=document.querySelector(".tabbar");if(__tb)__tb.remove();
   const lo=document.getElementById("lp_out");if(lo)lo.onclick=async e=>{e.preventDefault();await DB.logout();me=null;window.APP.route()};
 }
 
