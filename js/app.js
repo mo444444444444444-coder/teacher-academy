@@ -340,7 +340,7 @@ async function authPage(mode){
    <div id="em"></div><button class="btn" style="width:100%;margin-top:14px">${su?"إنشاء الحساب":"دخول"}</button></form>
    <p style="text-align:center;margin-top:16px" class="mini">${su?`عندك حساب؟ <a href="#/login" style="color:var(--gold);font-weight:700">سجل دخول</a>`:`معندكش حساب؟ <a href="#/signup" style="color:var(--gold);font-weight:700">سجل الآن</a>`}</p></div></div></main>`,"me");
   document.getElementById("af").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;
-    try{await (su?DB.signup({name:document.getElementById("nm").value,phone:document.getElementById("ph").value,password:document.getElementById("pw").value}):DB.login({phone:document.getElementById("ph").value,password:document.getElementById("pw").value}));await refreshMe();toast("أهلاً بيك ");const adm=await DB.isAppAdmin();location.hash=adm?"#/owner":"#/courses"}
+    try{await (su?DB.signup({name:document.getElementById("nm").value,phone:document.getElementById("ph").value,password:document.getElementById("pw").value}):DB.login({phone:document.getElementById("ph").value,password:document.getElementById("pw").value}));await refreshMe();const adm=await DB.isAppAdmin();location.hash=adm?"#/owner":"#/courses"}
     catch(x){document.getElementById("em").innerHTML=`<div class="err">${esc(x)}</div>`;b.disabled=false}};
 }
 async function teacherLogin(){
@@ -627,7 +627,7 @@ async function startPage(){
 function notFound(){shell(`<main class="page"><div class="wrap"><div class="card empty-state"><h2>الصفحة مش موجودة</h2><br><a class="btn" href="#/">الرئيسية</a></div></div></main>`,"")}
 
 async function startPlatform(){
-  const __b2=C.BRAND;C.BRAND="منصة المدرسين";
+  const __b2=C.BRAND;C.BRAND=PRODUCT();
   shell(`<main class="page"><div class="wrap"><div class="form card"><h1 class="pt" style="text-align:center">اعمل منصتك</h1>
   <p class="crumb" style="text-align:center">اسمك، رقمك، وباسورد. وهتلاقي منصة كاملة بلينك خاص بيك في ثانية.</p>
   <form id="spf">
@@ -667,12 +667,12 @@ async function startPlatform(){
 
 function seoHead(cs){
   try{
-    const brand=(DB.tenantSlug()?(C.BRAND||"منصة تعليمية"):"منصة المدرسين").trim();
+    const brand=(DB.tenantSlug()?(C.BRAND||"منصة تعليمية"):PRODUCT()).trim();
     const tname=(C.TEACHER_NAME||"").trim();
     const subj=(C.SUBJECTS||[]).filter(Boolean).join(" و ");
     const grade=(C.GRADE||"").trim();
     const noTenant=!DB.tenantSlug();
-    const title=noTenant?"منصة المدرسين - اعمل منصتك التعليمية مجانًا في دقيقة":(brand+(tname?" - "+tname:"")+(subj?" | "+subj:"")+(grade?" "+grade:""));
+    const title=noTenant?PRODUCT()+" - اعمل منصتك التعليمية مجانًا في دقيقة":(brand+(tname?" - "+tname:"")+(subj?" | "+subj:"")+(grade?" "+grade:""));
     const desc=noTenant?"اعمل منصتك التعليمية في دقيقة: كورسات ودروس فيديو، كويزات بتصحيح فوري، شهادات إتمام، وتقرير أسبوعي لولي الأمر. مجانًا بالكامل.":((C.BIO||"").trim()||("منصة "+brand+" التعليمية: كورسات"+(subj?" في "+subj:"")+"، دروس فيديو، كويزات بتصحيح فوري، ومتابعة تقدم للطالب وولي الأمر."));
     const url=location.origin+location.pathname+(DB.tenantSlug()?("?t="+DB.tenantSlug()):"");
     const img=location.origin+location.pathname+"assets/hero.jpg";
@@ -705,7 +705,7 @@ const TPARAM=(new URLSearchParams(location.search).get("t")||"").trim();
 async function ownerPage(){
   const ok=await DB.isAppAdmin();
   if(!ok){location.hash="#/";return}
-  const __b3=C.BRAND;C.BRAND="منصة المدرسين";
+  const __b3=C.BRAND;C.BRAND=PRODUCT();
   const __tb3=document.querySelector(".tabbar");if(__tb3)__tb3.remove();
   const list=await DB.t_teachers();
   const tot=list.reduce((a,t)=>a+(+t.rev||0),0),pend=list.reduce((a,t)=>a+(+t.pending||0),0);
@@ -723,6 +723,8 @@ async function ownerPage(){
     try{await DB.t_setTeacherActive(b.dataset.tact,on);toast(on?"اتشغلت":"اتوقفت");window.APP.route()}catch(x){toast(String(x))}});
 }
 
+const PRODUCT=()=>((window.CONFIG&&window.CONFIG.PRODUCT_NAME)||"منصة المدرسين");
+
 async function landingPage(){
   const strip=me?`<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><div class="row" style="flex-wrap:wrap;gap:8px"><span style="flex:1">انت داخل كـ${esc(me.name||"مستخدم")}${me.is_teacher?" (مدرس)":""}.</span><a class="btn sm" href="?t=${encodeURIComponent(DB.tenantSlug()||"")}#/teacher">افتح منصتك</a><a class="btn sm ghost" id="lp_out" href="#">تسجيل خروج</a></div></div>`:"";
   const feats=[
@@ -734,7 +736,7 @@ async function landingPage(){
     ["الطلاب بيدخلوا إزاي؟","بيفتحوا لينك منصتك، بيسجلوا برقم موبايلهم، وانت بتديهم كود اشتراك بعد ما يدفعوا لك."],
     ["الفلوس بتتحصل إزاي؟","الطالب بيحوّل على فودافون كاش أو إنستاباي، وانت بتأكد الطلب من لوحتك والكورس بيتفتح له."],
     ["الفيديوهات بتتحمّل؟","الفيديو بيتحط من يوتيوب (Unlisted)، وبيتعرض جوه المنصة بعلامة مائية باسم الطالب."]];
-  const __b=C.BRAND;C.BRAND="منصة المدرسين";
+  const __b=C.BRAND;C.BRAND=PRODUCT();
   shell(`<main class="page"><div class="wrap" style="max-width:820px">${strip}
   <h1 class="pt" style="font-size:32px">اعمل منصتك التعليمية في دقيقة</h1>
   <p style="color:var(--mute);margin:10px 0 18px;line-height:1.9">منصة كاملة باسمك ولوجو بلونك: كورسات، دروس فيديو، كويزات بتصحيح فوري، شهادات إتمام، وتقرير أسبوعي لولي الأمر. مجانًا بالكامل، من غير كارت ولا اشتراك.</p>
