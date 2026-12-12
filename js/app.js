@@ -692,7 +692,7 @@ function seoHead(cs){
 
 const TPARAM=(new URLSearchParams(location.search).get("t")||"").trim();
 async function landingPage(){
-  const strip=me?`<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><div class="row" style="flex-wrap:wrap;gap:8px"><span style="flex:1">انت داخل كـ${esc(me.name||"مستخدم")}${DB.tenantSlug()?" على منصة "+esc(DB.tenantSlug()):""}.</span><a class="btn sm" href="?t=${encodeURIComponent(DB.tenantSlug()||"")}#/teacher">افتح منصتك</a><a class="btn sm ghost" id="lp_out" href="#">تسجيل خروج</a></div></div>`:"";
+  const strip=me?`<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><div class="row" style="flex-wrap:wrap;gap:8px"><span style="flex:1">انت داخل كـ${esc(me.name||"مستخدم")}${me.is_teacher?" (مدرس)":""}.</span><a class="btn sm" href="?t=${encodeURIComponent(DB.tenantSlug()||"")}#/teacher">افتح منصتك</a><a class="btn sm ghost" id="lp_out" href="#">تسجيل خروج</a></div></div>`:"";
   const feats=[
     ["كورسات ودروس","ارفع فيديوهاتك وملازمك، ورتّب الدروس بالترتيب اللي تحبه.","M4 6h16M4 12h16M4 18h10"],
     ["كويزات بتصحيح فوري","اختيار من متعدد بيتصحح لوحده، ومقالي بتصححه بنفسك.","M9 12l2 2 4-4M12 3l9 4v6c0 5-4 7-9 8-5-1-9-3-9-8V7l9-4z"],
@@ -702,6 +702,7 @@ async function landingPage(){
     ["الطلاب بيدخلوا إزاي؟","بيفتحوا لينك منصتك، بيسجلوا برقم موبايلهم، وانت بتديهم كود اشتراك بعد ما يدفعوا لك."],
     ["الفلوس بتتحصل إزاي؟","الطالب بيحوّل على فودافون كاش أو إنستاباي، وانت بتأكد الطلب من لوحتك والكورس بيتفتح له."],
     ["الفيديوهات بتتحمّل؟","الفيديو بيتحط من يوتيوب (Unlisted)، وبيتعرض جوه المنصة بعلامة مائية باسم الطالب."]];
+  const __b=C.BRAND;C.BRAND="منصة المدرسين";
   shell(`<main class="page"><div class="wrap" style="max-width:820px">${strip}
   <h1 class="pt" style="font-size:32px">اعمل منصتك التعليمية في دقيقة</h1>
   <p style="color:var(--mute);margin:10px 0 18px;line-height:1.9">منصة كاملة باسمك ولوجو بلونك: كورسات، دروس فيديو، كويزات بتصحيح فوري، شهادات إتمام، وتقرير أسبوعي لولي الأمر. مجانًا بالكامل، من غير كارت ولا اشتراك.</p>
@@ -711,6 +712,7 @@ async function landingPage(){
   ${faq.map(x=>`<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">${x[0]}</summary><p class="mini" style="margin-top:8px">${x[1]}</p></details>`).join("")}
   <div style="margin-top:26px"><a class="btn ghost" href="#/start">ابدأ دلوقتي</a></div>
   </div></main>${footer()}`,"home");
+  C.BRAND=__b;
   const lo=document.getElementById("lp_out");if(lo)lo.onclick=async e=>{e.preventDefault();await DB.logout();me=null;window.APP.route()};
 }
 
