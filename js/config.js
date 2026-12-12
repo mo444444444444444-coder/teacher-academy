@@ -26,8 +26,8 @@ window.CONFIG = {
   PAYMENT_INFO: "بعد الاشتراك هتستلم كود التفعيل من المدرس على واتساب.", // طريقة الدفع (فودافون كاش/إنستاباي...)
 
   // --- الباك إند (Supabase) - يتملى في مرحلة الربط ---
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_URL: "https://vvhphlzexaglqxcgorti.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2aHBobHpleGFnbHF4Y2dvcnRpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Mjg5NzAsImV4cCI6MjExMjIwNDk3MH0.8-BwS7Yea8bb7nis1uxnLTmtgoKUxtyWKh7XiwEAz0U",
 
   // --- تقني ---
   TENANT_SLUG: "",                        // للقاعدة المشتركة: slug المدرس (سيبه فاضي لو كل مدرس له قاعدة لوحده)
