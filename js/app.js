@@ -639,6 +639,7 @@ async function startPlatform(){
   </form>
   <p class="mini" style="text-align:center;margin-top:12px">مجاني بالكامل: مفيش دفع ولا كارت. اللينك بيبقى بتاعك انت لوحدك.</p>
   </div></div></main>`,"me");
+  const __tb2=document.querySelector(".tabbar");if(__tb2)__tb2.remove();
   document.getElementById("spf").onsubmit=async e=>{
     e.preventDefault();const btn=e.target.querySelector("button");btn.disabled=true;
     const brand=document.getElementById("sp_brand").value.trim(),nm=document.getElementById("sp_name").value.trim();
