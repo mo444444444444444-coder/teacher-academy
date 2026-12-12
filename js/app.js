@@ -704,9 +704,9 @@ async function ownerPage(){
   const tot=list.reduce((a,t)=>a+(+t.rev||0),0),pend=list.reduce((a,t)=>a+(+t.pending||0),0);
   shell(`<main class="page"><div class="wrap"><h1 class="pt">المنصات</h1>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
-   <div class="card stat" style="padding:12px 6px"><b style="font-size:24px">${list.length}</b><span style="font-size:12px">منصة</span></div>
-   <div class="card stat" style="padding:12px 6px"><b style="font-size:24px">${Math.round(tot)}</b><span style="font-size:12px">محصل (جنيه)</span></div>
-   <div class="card stat" style="padding:12px 6px"><b style="font-size:24px">${Math.round(pend)}</b><span style="font-size:12px">معلق (جنيه)</span></div>
+   <div class="card stat" style="padding:12px 6px"><b style="font-size:30px">${list.length}</b><span style="font-size:12px">منصة</span></div>
+   <div class="card stat" style="padding:12px 6px"><b style="font-size:30px">${Math.round(tot)}</b><span style="font-size:12px">محصل (جنيه)</span></div>
+   <div class="card stat" style="padding:12px 6px"><b style="font-size:30px">${Math.round(pend)}</b><span style="font-size:12px">معلق (جنيه)</span></div>
   </div>
   ${list.map(t=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${esc(t.teacher||t.name)}</b><div class="mini" dir="ltr">${esc(t.phone||"")}</div><div class="mini">${t.students} طالب · ${t.courses} كورس · ${Math.round(+t.rev||0)} جنيه</div></div><span class="pill ${t.active?"ok":"bad"}">${t.active?"شغال":"موقوف"}</span><button class="btn sm ${t.active?"red":"ghost"}" data-tact="${t.id}" data-v="${t.active?0:1}">${t.active?"إيقاف":"تشغيل"}</button><a class="btn sm ghost" href="?t=${esc(t.slug)}">فتح</a><button class="btn sm dark" data-sup="${t.id}" data-slug="${esc(t.slug)}" data-nm="${esc(t.teacher||t.name)}">دخول دعم</button></div></div>`).join("")||`<div class="empty-state">مفيش منصات لسه.</div>`}
   </div></main>`,"owner");
