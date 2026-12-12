@@ -690,6 +690,7 @@ function seoHead(cs){
   }catch(e){}
 }
 
+const TPARAM=(new URLSearchParams(location.search).get("t")||"").trim();
 async function landingPage(){
   const strip=me?`<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><div class="row" style="flex-wrap:wrap;gap:8px"><span style="flex:1">انت داخل كـ${esc(me.name||"مستخدم")}${DB.tenantSlug()?" على منصة "+esc(DB.tenantSlug()):""}.</span><a class="btn sm" href="?t=${encodeURIComponent(DB.tenantSlug()||"")}#/teacher">افتح منصتك</a><a class="btn sm ghost" id="lp_out" href="#">تسجيل خروج</a></div></div>`:"";
   const feats=[
