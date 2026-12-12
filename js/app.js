@@ -351,10 +351,18 @@ async function mePage(){
 }
 
 async function parent(token){
-  const r=await DB.parentReport(token);
+  const [r,wk]=await Promise.all([DB.parentReport(token),DB.parentWeek(token)]);
   if(!r) return shell(`<main class="page"><div class="wrap"><div class="card empty-state">اللينك غير صحيح أو انتهى.</div></div></main>`,"");
   const rows=r.attempts.slice().reverse();
   shell(`<main class="page"><div class="wrap"><h1 class="pt">تقرير الطالب: ${esc(r.student.name)}</h1><div class="crumb">${esc(C.BRAND)} - تقرير متابعة لولي الأمر</div>
+  <div class="card" style="margin-bottom:14px;border-color:var(--gold)"><h3>آخر ٧ أيام</h3>
+  <div class="grid g3" style="margin-top:8px">
+   <div class="card stat"><b>${wk.lessons7||0}</b><span>درس خلصه</span></div>
+   <div class="card stat"><b>${wk.quizzes7||0}</b><span>كويز عمله</span></div>
+   <div class="card stat"><b>${wk.quizzes7?(wk.avg7||0)+"%":"-"}</b><span>متوسط الدرجات</span></div>
+  </div>
+  <p class="mini" style="margin-top:10px">حضور: ${(wk.present7||0)} · غياب: ${(wk.absent7||0)} · أيام نشاط: ${(wk.active_days7||0)} · واجبات سلّمها: ${(wk.homework7||0)}</p>
+  <p class="mini">${(wk.lessons7||0)+(wk.quizzes7||0)===0?"الطالب مفتحش حاجة الأسبوع ده — محتاج متابعة.":"الطالب شغال الأسبوع ده. كمّلوا كده 👌"}</p></div>
   ${r.courses.filter(c=>r.enrollments.some(e=>e.course_id===c.id)).map(c=>{const ls=r.lessons.filter(l=>l.course_id===c.id);const d=ls.filter(l=>r.progress.some(p=>p.lesson_id===l.id)).length;
     return `<div class="card" style="margin-bottom:14px"><div class="row"><b>${esc(c.title)}</b><span class="sp"></span><span class="pill ok">${d} / ${ls.length} درس</span></div><div class="bar" style="margin-top:10px"><i style="width:${ls.length?Math.round(d/ls.length*100):0}%"></i></div></div>`}).join("")||`<div class="card empty-state">الطالب لسه مفعّلش أي كورس.</div>`}
   ${r.activity&&r.activity.length?`<div class="card" style="margin-bottom:14px"><b>آخر نشاط:</b> ${fdate(Math.max(...r.activity.map(x=>x.at)))} <span class="mini">(عدد مرات فتح الدروس: ${r.activity.length})</span></div>`:""}
