@@ -10,12 +10,12 @@ function seed(){
    ["الوحدة الأولى: الدرس الثاني",""],
    ["الوحدة الأولى: مراجعة وتدريبات",""]
   ].map((x,i)=>({id:uid(),course_id:c1,title:x[0],video:x[1],pdf_url:"",notes:"",ord:i+1,free:i===0}));
-  const q={id:uid(),course_id:c1,lesson_id:l[2].id,title:"كويز تجريبي",minutes:0,questions:[
+  const q={id:uid(),course_id:c1,lesson_id:l[2].id,title:"كويز للعرض",minutes:0,questions:[
     {q:"أفضل وقت لمراجعة الدرس يكون:",options:["بعد الشرح مباشرة","قبل الامتحان بليلة بس","مفيش داعي للمراجعة","بعد شهر"],answer:0},
     {q:"لما بتسأل المدرس سؤال، بتلاقي الرد فين؟",options:["تحت الدرس في المنصة","في الإعلانات بس","مفيش رد","في تقرير ولي الأمر"],answer:0},
     {q:"الكويز بيتصحح:",options:["فوراً بعد التسليم","بعد أسبوع","يدوياً بس","مش بيتصحح"],answer:0}]};
   return {
-    courses:[{id:c1,title:"كورس تجريبي: "+(CF.SUBJECTS[0]||"المادة"),desc:"شرح مبسط لكل وحدات المنهج مع تدريبات وكويزات بعد كل درس. (ده كورس تجريبي، عدله أو احذفه من لوحة المدرس)",grade:CF.GRADE,subject:CF.SUBJECTS[0]||""},
+    courses:[{id:c1,title:"كورس للعرض: "+(CF.SUBJECTS[0]||"المادة"),desc:"شرح مبسط لكل وحدات المنهج مع تدريبات وكويزات بعد كل درس. (ده كورس للعرض، عدله أو احذفه من لوحة المدرس)",grade:CF.GRADE,subject:CF.SUBJECTS[0]||""},
       {id:c2,title:"مراجعة نهائية",desc:"ملخصات مركزة وتدريبات على كل أجزاء المنهج قبل الامتحان.",grade:CF.GRADE,subject:CF.SUBJECTS[0]||"",price:"250 ج"},
       {id:c3,title:"كورس مجاني: أساسيات",desc:"ابدأ من هنا: شرح الأساسيات بشكل مبسط ومجاني لكل الطلاب.",grade:CF.GRADE,subject:CF.SUBJECTS[0]||"",is_free:true}],
     products:[{id:uid(),title:"ملزمة المراجعة النهائية",descr:"ملخص شامل لكل المنهج في ملزمة واحدة، تتسلم من المدرس أو بالشحن.",price:"120 جنيه",image:"",active:true},
