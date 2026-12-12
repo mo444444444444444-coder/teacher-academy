@@ -96,7 +96,7 @@ XT.live=async(arg,cs)=>{
    <button class="btn sm" style="margin-top:12px">حفظ الحصة</button>
   </form></div>
   <h3 style="margin:18px 0 8px">الحصص (${ls.length})</h3>
-  ${ls.map(l=>`<div class="q-item"><div class="row" style="flex-wrap:wrap"><b style="flex:1">${esc(l.title)}</b><span class="pill ${(+l.starts_at>now)?"gold":"bad"}">${new Date(+l.starts_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"})}</span><span class="sp"></span>${l.url?`<a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(l.url)}">اللينك</a>`:""}<button class="btn sm red" data-dl2="${l.id}">حذف</button></div><p class="mini" style="margin-top:4px">${esc(l.course||"كل الكورسات")} - ${l.minutes} دقيقة</p></div>`).join("")||`<div class="empty-state">مفيش حصص لسه.</div>`}`;
+  ${ls.map(l=>`<div class="q-item"><div class="row" style="flex-wrap:wrap"><b style="flex:1">${esc(l.title)}</b><span class="pill ${(+l.starts_at>now)?"gold":"bad"}">${new Date(+l.starts_at).toLocaleString("ar-EG-u-nu-latn",{dateStyle:"short",timeStyle:"short"})}</span><span class="sp"></span>${l.url?`<a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(l.url)}">اللينك</a>`:""}<button class="btn sm red" data-dl2="${l.id}">حذف</button></div><p class="mini" style="margin-top:4px">${esc(l.course||"كل الكورسات")} - ${l.minutes} دقيقة</p></div>`).join("")||`<div class="empty-state">مفيش حصص لسه.</div>`}`;
 };
 
 XT.bundles=async(arg,cs)=>{
@@ -121,7 +121,7 @@ XT.reports=async()=>{
   const a=await DB.t_analytics();
   let rv={total:0,month:0,pending:0,count:0,monthly:[],courses:[],expiring:[]};
   try{rv=await DB.t_revenue()}catch(e){}
-  const money=v=>Number(v||0).toLocaleString("ar-EG");
+  const money=v=>Number(v||0).toLocaleString("ar-EG-u-nu-latn");
   const revBlock=`<div class="row" style="margin:6px 0 8px"><h3 style="margin:0">الإيرادات</h3><span class="sp"></span><button class="btn sm ghost" onclick="XT.revCSV()">تصدير CSV</button></div>
   <div class="grid g3"><div class="card stat"><b>${money(rv.total)}</b><span>إجمالي المحصل (جنيه)</span></div><div class="card stat"><b>${money(rv.month)}</b><span>الشهر ده</span></div><div class="card stat"><b>${money(rv.pending)}</b><span>معلق (لسه ما اتأكدش)</span></div></div>
   ${(rv.courses||[]).length?`<div class="card" style="margin-top:12px"><h3>إيراد كل كورس</h3>${rv.courses.map(c=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1">${esc(c.title)}</span><span class="mini">${c.n} دفع</span><b>${money(c.v)}</b></div>`).join("")}</div>`:""}
