@@ -162,6 +162,25 @@ async function courses(){
   document.querySelectorAll("form[data-bundle]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const m=f.querySelector("[data-msg]");try{await DB.requestBundlePayment(f.dataset.bundle,f.querySelector("[data-ref]").value,f.querySelector("[data-amt]").value,"طلب حزمة");m.innerHTML=`<div class="okmsg">اتبعت الطلب، مستني تأكيد المدرس.</div>`;toast("اتبعت طلب الحزمة")}catch(x){m.innerHTML=`<div class="err">${esc(String(x))}</div>`}});
 }
 
+async function essayPage(id){
+  const [info,es,mine]=await Promise.all([DB.quizInfo(id),DB.quizEssay(id),DB.myEssay(id)]);
+  if(!info) return notFound();
+  const done=mine&&mine.answers&&mine.answers.length;
+  shell(`<main class="page"><div class="wrap" style="max-width:720px"><div class="crumb"><a href="#/course/${info.course_id}">رجوع للكورس</a></div>
+  <h1 class="pt">الأسئلة المقالية: ${esc(info.title)}</h1>
+  <p class="mini" style="margin-bottom:14px">اكتب إجابتك، والمدرس هيصححها ويديك الدرجة. مش بتتصحح أوتوماتيك.</p>
+  ${mine&&mine.graded?`<div class="card" style="border-color:var(--ok);margin-bottom:14px"><h3>ات صححت</h3><p style="margin-top:6px">درجتك: <b>${mine.score} من ${mine.total}</b></p>${mine.comment?`<p class="mini" style="margin-top:6px">تعليق المدرس: ${esc(mine.comment)}</p>`:""}</div>`:""}
+  ${es.map((x,i)=>`<div class="card" style="margin-bottom:12px"><h4>${i+1}. ${esc(x.q||"")}</h4><textarea class="inp" id="es${i}" style="min-height:120px;margin-top:8px" placeholder="اكتب إجابتك هنا">${esc(((mine&&mine.answers)||[])[i]||"")}</textarea>${mine&&mine.grades&&mine.grades[i]?`<p class="mini" style="margin-top:6px">درجة السؤال: ${esc(String(mine.grades[i]))}</p>`:""}</div>`).join("")||`<div class="empty-state">مفيش أسئلة مقالية في الكويز ده.</div>`}
+  ${es.length?`<button class="btn" id="essub">${done?"تعديل الإجابة وإعادة الإرسال":"ابعت الإجابات"}</button><div id="esm" style="margin-top:8px"></div>`:""}
+  </div></main>${footer()}`,"courses");
+  const b=document.getElementById("essub");
+  if(b)b.onclick=async()=>{const a=es.map((x,i)=>(document.getElementById("es"+i).value||"").trim());
+    if(a.some(v=>v.length<3)){document.getElementById("esm").innerHTML='<div class="err">اكتب إجابة لكل سؤال</div>';return}
+    b.disabled=true;
+    try{await DB.submitEssay(id,a,es.length);document.getElementById("esm").innerHTML='<div class="okmsg">اتبعتت، مستني تصحيح المدرس.</div>';toast("اتبعتت الإجابات")}
+    catch(x){b.disabled=false;document.getElementById("esm").innerHTML=`<div class="err">${esc(String(x))}</div>`}};
+}
+
 async function notifPage(){
   const ns=await DB.notifications();
   const lbl={hw:"واجب",expire:"اشتراك",live:"حصة لايف",ann:"إعلان"};
@@ -264,6 +283,7 @@ async function lesson(id){
 
 async function quiz(id){
   const info=await DB.quizInfo(id); if(!info) return notFound();
+  const essays=(me?await DB.quizEssay(id):[])||[];const essayMine=me?await DB.myEssay(id):null;
   const staff=DB.isStaff(),en=staff||(me?await DB.enrolled(me.id,info.course_id):false);
   if(!en){location.hash="#/course/"+info.course_id;return}
   const back=`<div class="crumb"><a href="#/course/${info.course_id}">رجوع للكورس</a></div>`;
@@ -276,7 +296,7 @@ async function quiz(id){
       <p>${info.questions} سؤال${info.minutes?` - الوقت ${info.minutes} دقيقة`:" - بدون وقت"}${info.pass_mark?` - درجة النجاح ${info.pass_mark}%`:""}</p>
       ${info.max_attempts>0?`<p class="mini">المحاولات المتاحة: ${left_} من ${info.max_attempts}</p>`:""}
       ${closed?`<p class="err" style="margin-top:10px">${o&&now<o?"الكويز هيتفتح "+fdate(o):"الكويز اتقفل "+fdate(cl)}</p>`:left_===0&&!staff?`<p class="err" style="margin-top:10px">خلصت محاولاتك في الكويز ده</p>`:`<button class="btn" id="go" style="margin-top:12px">ابدأ الكويز</button>`}
-      <div id="qe"></div></div>`);
+      <div id="qe"></div></div>${essays.length?`<div class="card" style="margin-top:12px;border-color:var(--gold)"><div class="row"><div><b>الأسئلة المقالية (${essays.length})</b><p class="mini" style="margin-top:4px">بتتصحح من المدرس</p></div><span class="sp"></span><a class="btn sm" href="#/essay/${id}">${essayMine&&essayMine.answers&&essayMine.answers.length?"تعديل إجابتي":"اكتب إجابتي"}</a></div></div>`:""}`);
     const g=document.getElementById("go"); if(g) g.onclick=async()=>{g.disabled=true;try{run(await DB.startQuiz(id))}catch(x){g.disabled=false;document.getElementById("qe").innerHTML=`<div class="err">${esc(String(x))}</div>`}};
   };
   const run=st=>{
@@ -452,7 +472,8 @@ async function teacher(tab,arg){
       body=`<div class="crumb"><a href="#/teacher/quizzes">كل الكويزات</a></div><form id="qzf" class="card"><label class="f">اسم الكويز</label><input class="inp" id="qn" value="${esc(q.title)}" required>
       <label class="f">مدة الكويز بالدقائق (0 = بدون وقت)</label><input class="inp" id="qm" type="number" min="0" max="180" value="${q.minutes||0}"><label class="f">يفتح في (اختياري)</label><input class="inp" id="qo" type="datetime-local" value="${esc(dtl(q.opens_at))}"><label class="f">يقفل في (اختياري، مثال: متاح 48 ساعة)</label><input class="inp" id="qx" type="datetime-local" value="${esc(dtl(q.closes_at))}"><div class="grid g3" style="gap:10px"><div><label class="f">أقصى عدد محاولات (0 = بلا حد)</label><input class="inp" id="qma" type="number" min="0" max="50" value="${q.max_attempts||0}"></div><div><label class="f">درجة النجاح % (0 = بدون)</label><input class="inp" id="qpm" type="number" min="0" max="100" value="${q.pass_mark||0}"></div><div><label class="f">عدد أسئلة عشوائية من البنك (0 = كلها)</label><input class="inp" id="qbs" type="number" min="0" max="500" value="${q.bank_size||0}"></div></div><p class="mini">لو حطيت عدد أسئلة عشوائية أقل من عدد الأسئلة، كل طالب بياخد أسئلة مختلفة وترتيب اختيارات مختلف.</p><label class="f">الكورس</label><select class="inp" id="qc">${cs.map(c=>`<option value="${c.id}" ${c.id===q.course_id?"selected":""}>${esc(c.title)}</option>`).join("")}</select>
       <label class="f">مربوط بدرس (اختياري)</label><select class="inp" id="ql"><option value="">بدون</option>${ls.map(l=>`<option value="${l.id}" ${l.id===q.lesson_id?"selected":""}>${esc(l.title)}</option>`).join("")}</select>
-      <div id="qs">${q.questions.map(qq=>qRow(qq)).join("")}</div><div class="row" style="margin-top:12px"><button type="button" class="btn sm ghost" id="aq">+ سؤال</button><button class="btn sm">حفظ الكويز</button>${q.id?`<button type="button" class="btn sm red" id="dq">حذف</button>`:""}</div></form>`;
+      <div id="qs">${q.questions.map(qq=>qRow(qq)).join("")}</div><div class="row" style="margin-top:12px"><button type="button" class="btn sm ghost" id="aq">+ سؤال</button><button class="btn sm">حفظ الكويز</button>${q.id?`<button type="button" class="btn sm red" id="dq">حذف</button>`:""}</div></form>
+      ${q.id?`<div class="card" style="margin-top:14px"><h3>أسئلة مقالية</h3><p class="mini" style="margin:4px 0 8px">الطالب بيكتب إجابته، وانت بتصححها لوحدك. الدرجة بتظهر له في صفحة الأسئلة المقالية.</p><div id="esl">${(await DB.t_quizEssay(q.id)).map(e=>esRow(e)).join("")}</div><div class="row" style="margin-top:10px"><button type="button" class="btn sm ghost" id="aes">+ سؤال مقالي</button><button type="button" class="btn sm" id="ses">حفظ المقالي</button></div><div id="esm2" class="mini"></div></div>`:""}`;
       window._quiz=q;
     } else body=`<div class="row" style="margin-bottom:12px"><h3>الكويزات</h3><span class="sp"></span><a class="btn sm" href="#/teacher/quizzes/new">+ كويز جديد</a></div><div class="lesson-list">${qz.map(q=>`<a class="lrow" href="#/teacher/quizzes/${q.id}"><span class="n">?</span><span class="t">${esc(q.title)}</span><span class="pill">${q.questions.length} أسئلة</span></a>`).join("")||`<div class="empty-state">مفيش كويزات.</div>`}</div>`;
   }
@@ -492,6 +513,7 @@ async function teacher(tab,arg){
   if(window.XT&&XT.wire) XT.wire(tab,arg,cs);
 }
 const dtl=v=>{if(!v)return "";const d=new Date(v);if(isNaN(d))return "";const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())};
+const esRow=e=>`<div class="card eqrow" style="background:var(--surface2);margin-top:8px"><textarea class="inp eq" placeholder="نص السؤال المقالي" style="min-height:80px" dir="auto">${esc((e&&e.q)||"")}</textarea><button type="button" class="btn sm red rme" style="margin-top:6px">حذف السؤال</button></div>`;
 const qRow=q=>{const nm="r"+Math.random().toString(36).slice(2,8);return `<div class="card qrow" style="margin-top:12px;background:var(--surface2)"><input class="inp qq" placeholder="نص السؤال" value="${esc(q.q)}" dir="auto" required><input class="inp qi" placeholder="لينك صورة للسؤال (اختياري)" value="${esc(q.img||"")}" dir="ltr" style="margin-top:6px">${q.options.map((o,j)=>`<div class="row" style="margin-top:6px"><input type="radio" name="${nm}" class="rad" ${q.answer===j?"checked":""} data-j="${j}"><input class="inp sp qo" dir="auto" placeholder="اختيار ${j+1}" value="${esc(o)}" required></div>`).join("")}<div class="mini" style="margin-top:6px">علّم الدايرة جنب الإجابة الصح</div><input class="inp qe" placeholder="شرح الإجابة (يظهر للطالب بعد التصحيح)" value="${esc(q.explanation||"")}" dir="auto" style="margin-top:6px"><button type="button" class="btn sm red rmq" style="margin-top:6px">حذف السؤال</button></div>`};
 function wireTeacher(tab,arg,cs){
   const $=id=>document.getElementById(id);
@@ -526,6 +548,14 @@ function wireTeacher(tab,arg,cs){
       $("lf").scrollIntoView({behavior:"smooth"})};
     $("nl").onclick=()=>form({});
     document.querySelectorAll("[data-e]").forEach(b=>b.onclick=async()=>form(await DB.lesson(b.dataset.e)));
+  }
+  const aes=document.getElementById("aes");
+  if(aes){aes.onclick=()=>{const box=document.getElementById("esl");box.insertAdjacentHTML("beforeend",esRow({q:""}));bindRm()};
+    const bindRm=()=>document.querySelectorAll("#esl .rme").forEach(b=>b.onclick=()=>b.closest(".eqrow").remove());
+    bindRm();
+    const ses=document.getElementById("ses");
+    if(ses)ses.onclick=async()=>{const arr=[...document.querySelectorAll("#esl .eq")].map(t=>({q:t.value.trim()})).filter(x=>x.q.length>2);
+      try{await DB.t_setQuizEssay(arg,arr);document.getElementById("esm2").innerHTML=`<div class="okmsg">اتحفظ ${arr.length} سؤال مقالي</div>`;toast("اتحفظت الأسئلة المقالية")}catch(x){document.getElementById("esm2").innerHTML=`<div class="err">${esc(String(x))}</div>`}};
   }
   const qzf=$("qzf"); if(qzf){
     const q=window._quiz;
@@ -638,6 +668,7 @@ async function route(){
     if(p.split("?")[0]==="courses") return courses();
     if(p.split("?")[0]==="search") return searchPage();
     if(p==="notifications") return notifPage();
+    if(p==="essay") return essayPage(a);
     if(p==="course") return course(a);
     if(p==="lesson") return lesson(a);
     if(p==="quiz") return quiz(a);
