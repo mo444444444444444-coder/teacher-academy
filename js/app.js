@@ -714,8 +714,10 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();__ip=e;
   },{label:"تثبيت",dismiss:()=>localStorage.setItem("acad_install","1")});
 });
 if("serviceWorker" in navigator){
+  const hadCtrl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js").then(reg=>{
     navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(!hadCtrl)return;
       if(sessionStorage.getItem("acad_reloaded")==="1")return;
       bar("المنصة اتحدثت، اضغط لإعادة التحميل",()=>{sessionStorage.setItem("acad_reloaded","1");location.reload()},{label:"إعادة تحميل"});
     });
