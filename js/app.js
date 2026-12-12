@@ -356,10 +356,10 @@ async function parent(token){
   const rows=r.attempts.slice().reverse();
   shell(`<main class="page"><div class="wrap"><h1 class="pt">تقرير الطالب: ${esc(r.student.name)}</h1><div class="crumb">${esc(C.BRAND)} - تقرير متابعة لولي الأمر</div>
   <div class="card" style="margin-bottom:14px;border-color:var(--gold)"><h3>آخر ٧ أيام</h3>
-  <div class="grid g3" style="margin-top:8px">
-   <div class="card stat"><b>${wk.lessons7||0}</b><span>درس خلصه</span></div>
-   <div class="card stat"><b>${wk.quizzes7||0}</b><span>كويز عمله</span></div>
-   <div class="card stat"><b>${wk.quizzes7?(wk.avg7||0)+"%":"-"}</b><span>متوسط الدرجات</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px">
+   <div class="card stat" style="padding:12px 6px"><b style="font-size:26px">${wk.lessons7||0}</b><span style="font-size:12px">درس خلصه</span></div>
+   <div class="card stat" style="padding:12px 6px"><b style="font-size:26px">${wk.quizzes7||0}</b><span style="font-size:12px">كويز عمله</span></div>
+   <div class="card stat" style="padding:12px 6px"><b style="font-size:26px">${wk.quizzes7?(wk.avg7||0)+"%":"-"}</b><span style="font-size:12px">متوسط الدرجات</span></div>
   </div>
   <p class="mini" style="margin-top:10px">حضور: ${(wk.present7||0)} · غياب: ${(wk.absent7||0)} · أيام نشاط: ${(wk.active_days7||0)} · واجبات سلّمها: ${(wk.homework7||0)}</p>
   <p class="mini">${(wk.lessons7||0)+(wk.quizzes7||0)===0?"الطالب مفتحش حاجة الأسبوع ده — محتاج متابعة.":"الطالب شغال الأسبوع ده. كمّلوا كده 👌"}</p></div>
