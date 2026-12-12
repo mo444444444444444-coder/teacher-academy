@@ -373,7 +373,7 @@ async function mePage(){
   if(!me){location.hash="#/login";return}
   const [cs,pr,at,mypays]=await Promise.all([DB.courses(),DB.progress(me.id),DB.attempts(me.id),DB.myPayments().catch(()=>[])]);
   const en=[];for(const c of cs) if(await DB.enrolled(me.id,c.id)) en.push(c);
-  const link=location.origin+location.pathname+"#/parent/"+me.parent_token;
+  const link=location.origin+location.pathname+"?t="+encodeURIComponent(DB.tenantSlug()||"")+"#/parent/"+me.parent_token;
   shell(`<main class="page"><div class="wrap"><h1 class="pt">أهلاً ${esc(me.name.split(" ")[0])} </h1><div class="crumb">${esc(me.phone)}</div>
    <div class="grid g3" style="margin-bottom:18px"><div class="card stat"><b>${en.length}</b><span>كورسات مفعّلة</span></div><div class="card stat"><b>${pr.length}</b><span>دروس خلصتها</span></div><div class="card stat"><b>${at.length}</b><span>كويزات حليتها</span></div></div>
    ${(()=>{const g=gamify(pr,at);return `<div class="card" style="margin-bottom:18px"><div class="row"><h3>نقاطي</h3><span class="sp"></span><span class="pill gold">${g.xp} نقطة</span>${g.streak?`<span class="pill ok">${g.streak} يوم متتالي</span>`:""}</div><p class="mini" style="margin:6px 0 10px">10 نقاط لكل درس تخلصه، و25 لكل كويز (+5 لو نجحت فيه).</p><div class="row" style="flex-wrap:wrap;gap:8px">${g.badges.map(b=>`<span class="pill ${b.on?"gold":""}" style="${b.on?"":"opacity:.45"}">${esc(b.t)}</span>`).join("")}</div></div>`})()}
@@ -569,7 +569,7 @@ function wireTeacher(tab,arg,cs){
     $("aq").onclick=()=>{$("qs").insertAdjacentHTML("beforeend",qRow({q:"",options:["","","",""],answer:0}));bind()};
     $("qc").onchange=async e=>{const ls=await DB.lessons(e.target.value);$("ql").innerHTML=`<option value="">بدون</option>`+ls.map(l=>`<option value="${l.id}">${esc(l.title)}</option>`).join("")};
     qzf.onsubmit=async e=>{e.preventDefault();const qs=[...document.querySelectorAll(".qrow")].map(r=>({q:r.querySelector(".qq").value,options:[...r.querySelectorAll(".qo")].map(i=>i.value),answer:Math.max(0,[...r.querySelectorAll(".rad")].findIndex(x=>x.checked)),explanation:r.querySelector(".qe").value.trim(),img:r.querySelector(".qi").value.trim()||undefined}));
-      await DB.t_saveQuiz({id:q.id,course_id:$("qc").value,lesson_id:$("ql").value||null,title:$("qn").value,minutes:+$("qm").value||0,max_attempts:+$("qma").value||0,pass_mark:+$("qpm").value||0,bank_size:+$("qbs").value||0,opens_at:$("qo").value,closes_at:$("qx").value,questions:qs});toast("تم حفظ الكويز ");location.hash="#/teacher/quizzes"};
+      const saved=await DB.t_saveQuiz({id:q.id,course_id:$("qc").value,lesson_id:$("ql").value||null,title:$("qn").value,minutes:+$("qm").value||0,max_attempts:+$("qma").value||0,pass_mark:+$("qpm").value||0,bank_size:+$("qbs").value||0,opens_at:$("qo").value,closes_at:$("qx").value,questions:qs});toast("تم حفظ الكويز");location.hash="#/teacher/quizzes/"+((saved&&saved.id)||q.id||"")};
     const dq=$("dq"); if(dq) dq.onclick=async()=>{if(confirm("حذف الكويز؟")){await DB.t_delQuiz(q.id);location.hash="#/teacher/quizzes"}};
   }
   const kf=$("kf"); if(kf) kf.onsubmit=async e=>{e.preventDefault();await DB.t_makeCodes($("kc").value,Math.min(100,+$("kn").value||1));toast("تم إنشاء الأكواد ");teacher("codes")};
@@ -633,7 +633,7 @@ async function startPlatform(){
     <label class="f">اسم المنصة (اللي الطلبة هيشوفوه)</label><input class="inp" id="sp_brand" placeholder="مثال: أكاديمية النور" required>
     <label class="f">اسمك كمدرس</label><input class="inp" id="sp_name" required>
     <label class="f">رقم الموبايل</label><input class="inp" id="sp_ph" inputmode="numeric" dir="ltr" required>
-    <label class="f">الباسورد (6 حروف أو أرقام على الأقل)</label><input class="inp" id="sp_pw" type="password" dir="ltr" required>
+    <label class="f">الباسورد (8 حروف على الأقل، وفيه حروف وأرقام)</label><input class="inp" id="sp_pw" type="password" dir="ltr" required>
     <div id="sp_em"></div>
     <button class="btn" style="width:100%;margin-top:14px">إنشاء المنصة</button>
   </form>
