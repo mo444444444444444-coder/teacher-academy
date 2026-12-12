@@ -706,6 +706,7 @@ async function ownerPage(){
   const ok=await DB.isAppAdmin();
   if(!ok){location.hash="#/";return}
   const __b3=C.BRAND;C.BRAND="منصة المدرسين";
+  const __tb3=document.querySelector(".tabbar");if(__tb3)__tb3.remove();
   const list=await DB.t_teachers();
   const tot=list.reduce((a,t)=>a+(+t.rev||0),0),pend=list.reduce((a,t)=>a+(+t.pending||0),0);
   shell(`<main class="page"><div class="wrap"><h1 class="pt">المنصات</h1>
