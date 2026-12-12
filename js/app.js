@@ -629,10 +629,9 @@ function notFound(){shell(`<main class="page"><div class="wrap"><div class="card
 async function startPlatform(){
   const __b2=C.BRAND;C.BRAND="منصة المدرسين";
   shell(`<main class="page"><div class="wrap"><div class="form card"><h1 class="pt" style="text-align:center">اعمل منصتك</h1>
-  <p class="crumb" style="text-align:center">دقيقة واحدة: اسم المنصة، اسمك، رقمك، وباسورد. وهتلاقي منصة كاملة بلينك خاص بيك.</p>
+  <p class="crumb" style="text-align:center">اسمك، رقمك، وباسورد. وهتلاقي منصة كاملة بلينك خاص بيك في ثانية.</p>
   <form id="spf">
-    <label class="f">اسم المنصة (اللي الطلبة هيشوفوه)</label><input class="inp" id="sp_brand" placeholder="مثال: أكاديمية النور" required>
-    <label class="f">اسمك كمدرس</label><input class="inp" id="sp_name" required>
+    <label class="f">اسمك (هيبان للطلبة)</label><input class="inp" id="sp_name" required autofocus>
     <label class="f">رقم الموبايل</label><input class="inp" id="sp_ph" inputmode="numeric" dir="ltr" required>
     <label class="f">الباسورد (8 حروف على الأقل، وفيه حروف وأرقام)</label><input class="inp" id="sp_pw" type="password" dir="ltr" required>
     <div id="sp_em"></div>
@@ -643,7 +642,7 @@ async function startPlatform(){
   const __tb2=document.querySelector(".tabbar");if(__tb2)__tb2.remove();C.BRAND=__b2;
   document.getElementById("spf").onsubmit=async e=>{
     e.preventDefault();const btn=e.target.querySelector("button");btn.disabled=true;
-    const brand=document.getElementById("sp_brand").value.trim(),nm=document.getElementById("sp_name").value.trim();
+    const nm=document.getElementById("sp_name").value.trim(),brand="منصة "+nm;
     const ph=document.getElementById("sp_ph").value.trim(),pw=document.getElementById("sp_pw").value;
     const em=document.getElementById("sp_em");
     try{
@@ -703,6 +702,24 @@ function seoHead(cs){
 }
 
 const TPARAM=(new URLSearchParams(location.search).get("t")||"").trim();
+async function ownerPage(){
+  const ok=await DB.isAppAdmin();
+  if(!ok){location.hash="#/";return}
+  const list=await DB.t_teachers();
+  const tot=list.reduce((a,t)=>a+(+t.rev||0),0),pend=list.reduce((a,t)=>a+(+t.pending||0),0);
+  shell(`<main class="page"><div class="wrap"><h1 class="pt">المنصات</h1>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
+   <div class="card stat" style="padding:12px 6px"><b style="font-size:24px">${list.length}</b><span style="font-size:12px">منصة</span></div>
+   <div class="card stat" style="padding:12px 6px"><b style="font-size:24px">${Math.round(tot)}</b><span style="font-size:12px">محصل (جنيه)</span></div>
+   <div class="card stat" style="padding:12px 6px"><b style="font-size:24px">${Math.round(pend)}</b><span style="font-size:12px">معلق (جنيه)</span></div>
+  </div>
+  ${list.map(t=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${esc(t.teacher||t.name)}</b><div class="mini" dir="ltr">${esc(t.phone||"")}</div><div class="mini">${t.students} طالب · ${t.courses} كورس · ${Math.round(+t.rev||0)} جنيه</div></div><span class="pill ${t.active?"ok":"bad"}">${t.active?"شغال":"موقوف"}</span><button class="btn sm ${t.active?"red":"ghost"}" data-tact="${t.id}" data-v="${t.active?0:1}">${t.active?"إيقاف":"تشغيل"}</button><a class="btn sm ghost" href="?t=${esc(t.slug)}">فتح</a></div></div>`).join("")||`<div class="empty-state">مفيش منصات لسه.</div>`}
+  </div></main>${footer()}`,"owner");
+  document.querySelectorAll("[data-tact]").forEach(b=>b.onclick=async()=>{const on=b.dataset.v==="1";
+    if(!confirm(on?"تشغيل المنصة؟":"إيقاف المنصة؟ الطلاب مش هيقدروا يدخلوها."))return;
+    try{await DB.t_setTeacherActive(b.dataset.tact,on);toast(on?"اتشغلت":"اتوقفت");window.APP.route()}catch(x){toast(String(x))}});
+}
+
 async function landingPage(){
   const strip=me?`<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><div class="row" style="flex-wrap:wrap;gap:8px"><span style="flex:1">انت داخل كـ${esc(me.name||"مستخدم")}${me.is_teacher?" (مدرس)":""}.</span><a class="btn sm" href="?t=${encodeURIComponent(DB.tenantSlug()||"")}#/teacher">افتح منصتك</a><a class="btn sm ghost" id="lp_out" href="#">تسجيل خروج</a></div></div>`:"";
   const feats=[
@@ -749,6 +766,7 @@ async function route(){
     if(!p){if(!TPARAM) return landingPage();return home()}
     if(p.split("?")[0]==="courses") return courses();
     if(p.split("?")[0]==="search") return searchPage();
+    if(p==="owner") return ownerPage();
     if(p==="notifications") return notifPage();
     if(p==="essay") return essayPage(a);
     if(p==="course") return course(a);
