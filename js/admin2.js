@@ -3,7 +3,7 @@
 const {esc,toast,fdate,wa,C,DB}=window.APP;const XT=window.XT;const $=id=>document.getElementById(id);
 const old=window.AdminTabs;
 window.AdminTabs=role=>{
-  const base=old(role);const extra=[["attendance","الحضور والغياب"],["store","المتجر"],["bundles","الحزم"],["live","الحصص اللايف"],["parents","أولياء الأمور"],["reports","التقارير"]];
+  const base=old(role);const extra=[["attendance","الحضور والغياب"],["store","المتجر"],["bundles","الحزم"],["live","الحصص اللايف"],["parents","أولياء الأمور"],["essays","المقالي"],["reports","التقارير"]];
   const allow={owner:null,assistant:["attendance","store","reports"],moderator:[]}[role];
   const add=allow?extra.filter(t=>allow.includes(t[0])):extra;
   const i=base.findIndex(t=>t[0]==="students");const out=base.slice();out.splice(i<0?out.length:i+1,0,...add);return out;
@@ -56,6 +56,15 @@ XT.parentsCSV=()=>{
   const a=document.createElement("a");a.href=u;a.download="parent-reports.csv";a.click();URL.revokeObjectURL(u);
   toast("اتنزل تقرير أولياء الأمور ("+PARENTS.length+" طالب)");
 };
+XT.essays=async()=>{
+  const es=await DB.t_essays();
+  const pend=es.filter(x=>!x.graded);
+  return `<div class="row" style="margin-bottom:12px"><h3 style="margin:0">إجابات مقالية (${es.length})</h3><span class="sp"></span><span class="pill ${pend.length?"bad":"ok"}">${pend.length} محتاجة تصحيح</span></div>
+  ${es.map(x=>`<div class="q-item" style="margin-bottom:12px"><div class="row" style="flex-wrap:wrap"><b style="flex:1">${esc(x.student||"")}</b><span class="mini">${esc(x.quiz||"")}</span>${x.graded?`<span class="pill ok">${x.score}/${x.total}</span>`:`<span class="pill bad">محتاج تصحيح</span>`}</div>
+   ${(x.answers||[]).map((a,i)=>`<div style="margin-top:8px"><p class="mini"><b>${i+1}. ${esc(((x.questions||[])[i]||{}).q||"")}</b></p><div class="card" style="background:var(--surface2);margin-top:4px;white-space:pre-wrap">${esc(a||"")}</div></div>`).join("")}
+   <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><input class="inp" data-sc="${x.id}" inputmode="numeric" placeholder="الدرجة من ${x.total}" value="${x.graded?x.score:""}" style="max-width:120px"><input class="inp sp" data-cm="${x.id}" placeholder="تعليق للطالب" value="${esc(x.comment||"")}"><button class="btn sm" data-gr="${x.id}">${x.graded?"تعديل الدرجة":"حفظ الدرجة"}</button></div></div>`).join("")||`<div class="empty-state">مفيش إجابات مقالية لسه.</div>`}`;
+};
+
 XT.parents=async()=>{
   PARENTS=await DB.t_parentReports();
   const need=PARENTS.filter(s=>((s.lessons7||0)+(s.quizzes7||0))===0);
@@ -137,6 +146,11 @@ XT.wire=(tab,arg,cs)=>{
     const ap=$("allp");if(ap)ap.onclick=()=>document.querySelectorAll('#af2 input[value="present"]').forEach(i=>i.checked=true);
     const f=$("af2");if(f)f.onsubmit=async e=>{e.preventDefault();const marks=[];document.querySelectorAll("#af2 tr[data-sid]").forEach(tr=>{const sel=tr.querySelector("input[type=radio]:checked");if(sel)marks.push({student_id:tr.dataset.sid,status:sel.value,note:tr.querySelector("[data-note]").value})});
       if(!marks.length){toast("اختار حالة لطالب واحد على الأقل");return}try{const n=await DB.t_markAtt(attCourse,attDay,marks);toast("تم حفظ "+n+" طالب");go()}catch(x){toast(String(x))}};
+  }
+  if(tab==="essays"){
+    document.querySelectorAll("[data-gr]").forEach(b=>b.onclick=async()=>{const id=b.dataset.gr;
+      const sc=document.querySelector(`[data-sc="${id}"]`).value, cm=document.querySelector(`[data-cm="${id}"]`).value;
+      try{await DB.t_gradeEssay(id,[],+sc||0,cm);toast("اتحفظت الدرجة");go()}catch(x){toast(String(x))}});
   }
   if(tab==="parents"){
     document.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const u=location.origin+location.pathname+"#/parent/"+b.dataset.cp;try{navigator.clipboard.writeText(u)}catch(e){}toast("اتنسخ لينك ولي الأمر")});
