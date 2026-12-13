@@ -1,5 +1,32 @@
 (function(){
 const C=window.CONFIG,BASE=Object.assign({},window.CONFIG),DB=window.DB,$app=document.getElementById("app");
+const richNotes=h=>{
+  if(!h) return "";
+  let x=String(h);
+  x=x.replace(/<\s*(script|style|iframe|object|embed)[\s\S]*?<\s*\/\s*\1\s*>/gi,"");
+  x=x.replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,"");
+  x=x.replace(/(href|src)\s*=\s*("|')\s*javascript:[^"']*\2/gi,"$1=$2#$2");
+  x=x.replace(/<\s*(\/?)\s*([a-z0-9]+)((?:[^>"']|"[^"]*"|'[^']*')*)>/gi,(m,sl,tag,attrs)=>{
+    const allow=["p","br","b","strong","i","em","u","ul","ol","li","h3","h4","img","a","blockquote","table","thead","tbody","tr","td","th","hr","span","div","sub","sup"];
+    const t=tag.toLowerCase();
+    if(allow.indexOf(t)<0) return "";
+    if(t==="img"){
+      const src=(attrs.match(/src\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i)||[])[1]||"";
+      const url=src.replace(/^["']|["']$/g,"");
+      if(!/^https?:\/\//i.test(url)) return "";
+      const alt=(attrs.match(/alt\s*=\s*("[^"]*"|'[^']*')/i)||[])[1]||'""';
+      return `<img src="${url.replace(/"/g,"&quot;")}" alt=${alt} style="max-width:100%;height:auto;border-radius:12px;display:block;margin:10px 0">`;
+    }
+    if(t==="a"){
+      const href=(attrs.match(/href\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i)||[])[1]||"";
+      const url=href.replace(/^["']|["']$/g,"");
+      if(!/^https?:\/\//i.test(url)) return "";
+      return `<a href="${url.replace(/"/g,"&quot;")}" target="_blank" rel="noopener">`;
+    }
+    return `<${sl}${t}>`;
+  });
+  return x;
+};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>{u=String(u||"").trim();return /^(https?:\/\/|icons\/|assets\/|\.\/|data:image\/(png|jpeg|webp);base64,)/i.test(u)?u:""};
 const toast=m=>{const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2400)};
@@ -266,7 +293,7 @@ async function lesson(id){
      ${l.file_path?`<button class="btn dark" id="lfp">تحميل الملف المرفق</button>`:""}
      ${qs.map(q=>`<a class="btn ghost" href="#/quiz/${q.id}">${esc(q.title)}</a>`).join("")}
    </div>
-   ${l.notes?`<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:6px">ملاحظات الدرس</h3><p style="white-space:pre-wrap">${esc(l.notes)}</p></div>`:""}
+   ${l.notes?`<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:6px">ملاحظات الدرس</h3><div class="lesson-notes">${richNotes(l.notes)}</div></div>`:""}
    <div class="row" style="margin-bottom:20px">${i>0?`<a class="btn sm ghost" href="#/lesson/${ls[i-1].id}">→ الدرس السابق</a>`:""}<span class="sp"></span>${i<ls.length-1?`<a class="btn sm ghost" href="#/lesson/${ls[i+1].id}">الدرس التالي ←</a>`:""}</div>
    <div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:8px">التعليقات (${cm.filter(x=>!x.hidden).length})</h3>
     ${me||DB.isStaff()?`<form id="cmf"><textarea class="inp" id="cmt" maxlength="500" placeholder="اكتب تعليقك أو ملاحظتك..." required></textarea><button class="btn sm" style="margin-top:10px">نشر التعليق</button></form>`:`<p class="mini">سجل دخول علشان تكتب تعليق.</p>`}
@@ -537,10 +564,23 @@ function wireTeacher(tab,arg,cs){
   const cdelimg=$("cdelimg"); if(cdelimg) cdelimg.onclick=()=>{cimg="";$("cprev").innerHTML="";cdelimg.style.display="none"};
   const cf=$("cf"); if(cf){cf.onsubmit=async e=>{e.preventDefault();await DB.t_saveCourse({id:arg,title:$("ct").value,desc:$("cd").value,subject:$("cs").value,price:$("cpr").value,old_price:$("cpo").value,month:$("cmo").value,starts:$("cst").value,is_free:$("cfr").checked,image:cimg});toast("تم الحفظ ")};
     $("cdel").onclick=async()=>{if(confirm("حذف الكورس وكل دروسه؟")){await DB.t_delCourse(arg);location.hash="#/teacher/courses"}};
-    const form=async l=>{ $("lf").innerHTML=`<form id="lform" class="card" style="margin-bottom:14px"><h3>${l.id?"تعديل الدرس":"درس جديد"}</h3><label class="f">عنوان الدرس</label><input class="inp" id="lt" value="${esc(l.title||"")}" required><label class="f">لينك فيديو يوتيوب (Unlisted)</label><input class="inp" id="lv" dir="ltr" value="${esc(l.video||"")}" placeholder="https://youtu.be/..."><label class="f">لينك ملف PDF (Google Drive أو غيره)</label><input class="inp" id="lp" dir="ltr" value="${esc(l.pdf_url||"")}"><label class="f">أو ارفع ملف (PDF أو صورة، حتى 10 ميجا، للمشتركين بس)</label><input type="file" id="lfile" accept=".pdf,image/*,.doc,.docx,.ppt,.pptx" style="display:none"><button type="button" class="btn sm ghost" id="lpick">ارفع ملف من جهازك</button><div class="mini" id="lname">مفيش ملف مختار</div> ${l.file_path?`<div class="mini">فيه ملف مرفوع. رفع ملف جديد هيستبدله.</div>`:""}<label class="f">ملاحظات</label><textarea class="inp" id="ln">${esc(l.notes||"")}</textarea><label class="f"><input type="checkbox" id="lfree" ${l.free?"checked":""}> درس مجاني للتجربة</label><div class="row" style="margin-top:12px"><button class="btn sm">حفظ</button>${l.id?`<button type="button" class="btn sm red" id="ld">حذف</button>`:""}</div></form>`;
+    const form=async l=>{ $("lf").innerHTML=`<form id="lform" class="card" style="margin-bottom:14px"><h3>${l.id?"تعديل الدرس":"درس جديد"}</h3><label class="f">عنوان الدرس</label><input class="inp" id="lt" value="${esc(l.title||"")}" required><label class="f">لينك فيديو يوتيوب (Unlisted)</label><input class="inp" id="lv" dir="ltr" value="${esc(l.video||"")}" placeholder="https://youtu.be/..."><label class="f">لينك ملف PDF (Google Drive أو غيره)</label><input class="inp" id="lp" dir="ltr" value="${esc(l.pdf_url||"")}"><label class="f">أو ارفع ملف (PDF أو صورة، حتى 10 ميجا، للمشتركين بس)</label><input type="file" id="lfile" accept=".pdf,image/*,.doc,.docx,.ppt,.pptx" style="display:none"><button type="button" class="btn sm ghost" id="lpick">ارفع ملف من جهازك</button><div class="mini" id="lname">مفيش ملف مختار</div> ${l.file_path?`<div class="mini">فيه ملف مرفوع. رفع ملف جديد هيستبدله.</div>`:""}<label class="f">ملاحظات الدرس (نص عربي/إنجليزي، وتقدر تضيف صور)</label><textarea class="inp" id="ln" rows="8" placeholder="اكتب أو الصق نص الفصل هنا…">${esc(l.notes||"")}</textarea><div class="row" style="margin-top:6px"><input type="file" id="limg" accept="image/*" style="display:none"><button type="button" class="btn sm ghost" id="limgpick">أضف صورة جوه الدرس</button><span class="mini" id="limgname"></span></div><label class="f"><input type="checkbox" id="lfree" ${l.free?"checked":""}> درس مجاني للتجربة</label><div class="row" style="margin-top:12px"><button class="btn sm">حفظ</button>${l.id?`<button type="button" class="btn sm red" id="ld">حذف</button>`:""}</div></form>`;
       $("lform").onsubmit=async e=>{e.preventDefault();let fp=l.file_path||"";const lf=$("lfile").files[0];if(lf){try{fp=await DB.uploadFile("materials",arg,lf)}catch(x){toast(String(x));return}}await DB.t_saveLesson({...l,course_id:arg,title:$("lt").value,video:$("lv").value,pdf_url:$("lp").value,notes:$("ln").value,free:$("lfree").checked,file_path:fp});toast("تم ");teacher("courses",arg)};
       const lp=$("lpick"); if(lp) lp.onclick=()=>$("lfile").click();
       const lf2=$("lfile"); if(lf2) lf2.onchange=()=>{const f=lf2.files[0];$("lname").textContent=f?f.name:"مفيش ملف مختار"};
+      const ip=$("limgpick"); if(ip) ip.onclick=()=>$("limg").click();
+      const ig=$("limg"); if(ig) ig.onchange=async()=>{
+        const f=ig.files[0]; if(!f) return;
+        $("limgname").textContent="جاري الرفع…";
+        try{
+          const pth=await DB.uploadFile("content",arg||"lessons",f);
+          const url=(DB.publicUrl?DB.publicUrl("content",pth):pth);
+          const ta=$("ln"); const tag=`\n<img src="${url}" alt="">\n`;
+          ta.value=(ta.value||"")+tag;
+          $("limgname").textContent="اتضافت الصورة ✓";
+        }catch(x){$("limgname").textContent="فشل الرفع: "+String(x&&x.message||x)}
+        ig.value="";
+      };
       const ld=$("ld"); if(ld) ld.onclick=async()=>{if(confirm("حذف الدرس؟")){await DB.t_delLesson(l.id);teacher("courses",arg)}};
       $("lf").scrollIntoView({behavior:"smooth"})};
     $("nl").onclick=()=>form({});
