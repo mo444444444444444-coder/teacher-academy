@@ -768,7 +768,7 @@ async function ownerPage(){
     try{
       const sid=await DB.supportStart(b.dataset.sup);
       localStorage.setItem("support_mode",JSON.stringify({sid:sid,slug:b.dataset.slug,nm:b.dataset.nm,at:Date.now()}));
-      window.open("?t="+b.dataset.slug,"_blank");
+      window.open("?t="+b.dataset.slug,"_blank","noopener");
       toast("اتسجل دخول دعم — المنصة اتفتحت في تاب جديد");
       window.APP.route();
     }catch(x){toast(String(x&&x.message||x))}
