@@ -146,9 +146,9 @@ const D={
   async rotateToken(){const t=await rpc("rotate_parent_token");if(P)P.parent_token=t;return t},
 
   async courses(){if(!SES){const k=await catalog();if(k&&k.courses)return k.courses.map(course)}return (await q("courses","select=*&order=ord.asc,title.asc")).map(course)},
-  async course(id){const r=await q("courses","id="+eq(id)+"&select=*");return course(r[0])},
+  async course(id){if(!SES){const k=await catalog();const x=k&&(k.courses||[]).find(z=>z.id===id);return x?course(x):null}const r=await q("courses","id="+eq(id)+"&select=*");return course(r[0])},
   async lessons(cid){if(!SES){const k=await catalog();const x=k&&(k.courses||[]).find(z=>z.id===cid);if(x&&x.lessons)return x.lessons}return q("lessons","course_id="+eq(cid)+"&select=*&order=ord.asc")},
-  async lesson(id){const r=await q("lessons","id="+eq(id)+"&select=*");return r[0]},
+  async lesson(id){if(!SES){const k=await catalog();for(const c of ((k&&k.courses)||[])){const x=(c.lessons||[]).find(z=>z.id===id);if(x)return {...x,course_id:c.id}}return null}const r=await q("lessons","id="+eq(id)+"&select=*");return r[0]},
   async enrolled(sid,cid){
     if(!sid) return false;if(ROLE!=="student") return true;
     const c=await q("courses","id="+eq(cid)+"&select=is_free");if(c[0]&&c[0].is_free) return true;
