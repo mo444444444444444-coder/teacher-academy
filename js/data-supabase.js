@@ -321,6 +321,7 @@ const D={
   async supportOpen(){try{return await rpc("admin_support_open")}catch(e){return null}},
   async supportStart(id){return await rpc("admin_support_start",{p_tenant:id})},
   async supportEnd(id){return await rpc("admin_support_end",{p_id:id})},
+  async publicCounts(){try{return await rpc("public_counts",{p_slug:TENANT})}catch(e){return null}},
   async staffSupportLog(){try{return (await rpc("staff_support_log"))||[]}catch(e){return []}},
   async t_essays(){return rpc("staff_essays")},
   async t_gradeEssay(id,grades,score,comment){await rpc("grade_essay",{p_id:id,p_grades:grades,p_score:score,p_comment:comment})},
