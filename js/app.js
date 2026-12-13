@@ -282,7 +282,7 @@ async function lesson(id){
   if(!(en||l.free||DB.isStaff())){toast("الدرس ده محتاج تفعيل الكورس");location.hash="#/course/"+c.id;return}
   const ls=await DB.lessons(c.id); const i=ls.findIndex(x=>x.id===l.id);
   const pr=me?await DB.progress(me.id):[]; const done=pr.some(p=>p.lesson_id===l.id);
-  const qs=(await DB.quizzesForCourse(c.id)).filter(q=>q.lesson_id===l.id);
+  let qs=[];try{qs=(await DB.quizzesForCourse(c.id)).filter(q=>q.lesson_id===l.id)}catch(e){}
   const mq=me?await DB.myQuestions(me.id,l.id):[];let cm=[];try{cm=await DB.comments(l.id)||[]}catch(e){} const v=ytId(l.video),dv=driveId(l.video);if(me&&en)DB.logActivity(me.id,l.id);
   shell(`<main class="page"><div class="wrap"><div class="crumb"><a href="#/courses">الكورسات</a> / <a href="#/course/${c.id}">${esc(c.title)}</a></div>
    <h1 class="pt">${esc(l.title)}</h1>
