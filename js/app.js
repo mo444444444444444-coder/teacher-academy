@@ -91,6 +91,7 @@ function reveal(){const els=document.querySelectorAll(".rv");if(!("IntersectionO
 async function home(){
   const cs=await DB.courses();const ann=await DB.announcements();const resume=me?await lastLesson():null;
   let nl=0;for(const c of cs){try{nl+=(await DB.lessons(c.id)).length}catch(e){}}
+  let cCount=cs.length;try{const pc=(DB.publicCounts?await DB.publicCounts():null);if(pc&&+pc.lessons>nl){nl=+pc.lessons;cCount=Math.max(cCount,+pc.courses||0)}}catch(e){}
   const heroImg=safeUrl(C.PHOTO_URL)||safeUrl(C.HERO_IMAGE)||"assets/hero.jpg";
   const faqs=C.FAQ||DEF_FAQ,tests=C.TESTIMONIALS||DEF_TEST;
   const nameRaw=(C.TEACHER_NAME||"").trim();
@@ -108,7 +109,7 @@ async function home(){
       <div class="chip c3"><i>${ic("play",20)}</i><div><b>كمّل من حيث وقفت</b><span>الدرس التالي</span></div></div></div>
   </div></section>
   <section class="band" data-sec="band"><div class="wrap"><div class="in">
-    <div><b data-n="${cs.length}">0</b><span>كورس متاح</span></div><div><b data-n="${nl}">0</b><span>درس ومحتوى</span></div><div><b>24/7</b><span>متاح في أي وقت</span></div><div><b>100%</b><span>على الموبايل</span></div></div></div></section>
+    <div><b data-n="${cCount}">0</b><span>كورس متاح</span></div><div><b data-n="${nl}">0</b><span>درس ومحتوى</span></div><div><b>24/7</b><span>متاح في أي وقت</span></div><div><b>100%</b><span>على الموبايل</span></div></div></div></section>
   ${safeUrl(C.LIVE_LINK)?`<section class="block" style="padding-bottom:0"><div class="wrap"><div class="card" style="border-color:#e0245e"><div class="row"><b>لايف دلوقتي: ${esc(C.LIVE_TITLE||"حصة لايف")}</b><span class="sp"></span>${C.LIVE_AT?`<span class="mini">${esc(C.LIVE_AT)}</span>`:""}<a class="btn sm" target="_blank" rel="noopener" href="${esc(safeUrl(C.LIVE_LINK))}">ادخل الحصة</a></div></div></div></section>`:""}
   ${resume?`<section class="block" style="padding-bottom:0"><div class="wrap"><div class="card" style="border-color:var(--ok)"><div class="row"><b>كمّل من حيث وقفت: ${esc(resume.title)}</b><span class="sp"></span><a class="btn sm" href="#/lesson/${resume.id}">كمّل</a><a class="btn sm ghost" href="#/plan">خطتي</a></div></div></div></section>`:""}
   ${ann.length?`<section class="block" style="padding-bottom:0"><div class="wrap"><div class="card" style="border-color:var(--gold)"><h3>إعلانات</h3>${ann.slice(0,3).map(a=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">${esc(a.text)} <span class="mini">(${fdate(a.at)})</span>${safeUrl(a.link)?` <a class="btn sm" href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener">ادخل</a>`:""}</div>`).join("")}</div></div></section>`:""}
