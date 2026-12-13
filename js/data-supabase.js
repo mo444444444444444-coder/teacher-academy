@@ -347,6 +347,7 @@ const D={
     let r=await go();if(r.status===401&&await refresh())r=await go();
     if(!r.ok) throw "تعذر رفع الملف (مسموح فقط لو انت مشترك/مدرس والملف أقل من 10 ميجا)";
     return path},
+  publicUrl(bucket,path){return URL_+"/storage/v1/object/public/"+bucket+"/"+path},
   async fileUrl(bucket,path){
     const go=()=>fetch(URL_+"/storage/v1/object/authenticated/"+bucket+"/"+path,{headers:Object.assign({apikey:KEY,Authorization:"Bearer "+(SES&&SES.access_token)},SKEY?{"x-session-key":SKEY}:{})});
     let r=await go();if(r.status===401&&await refresh())r=await go();
