@@ -104,6 +104,8 @@ const D={
   isStaff(){return ROLE!=="student"},
   async requestPlatform(b){return ins("platform_requests",b,"return=minimal")},
   async platformRequests(){return q("platform_requests","select=*&order=created_at.desc&limit=200")},
+  async delPlatformRequest(id){return api("/rest/v1/platform_requests?id=eq."+encodeURIComponent(id),{method:"DELETE",prefer:"return=minimal"})},
+  async clearPlatformRequests(){return api("/rest/v1/platform_requests?id=not.is.null",{method:"DELETE",prefer:"return=minimal"})},
   async sessionOk(){if(!SES) return true;try{return !!(await rpc("session_valid"))}catch(e){return true}},
   async me(){
     if(!loaded) await loadProfile();
