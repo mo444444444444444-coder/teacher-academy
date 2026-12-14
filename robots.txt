@@ -3,3 +3,4 @@ Allow: /
 Disallow: /sw.js
 
 Sitemap: https://mo444444444444444-coder.github.io/teacher-academy/sitemap.xml
+Sitemap: https://mo444444444444444-coder.github.io/teacher-academy/sitemap-site.xml
