@@ -30,6 +30,7 @@ const arMsg=m=>{m=String(m||"");
 async function raw(path,o){
   o=o||{};const h={apikey:KEY,"Content-Type":"application/json"};
   if(SES&&SES.access_token&&!o.anon) h.Authorization="Bearer "+SES.access_token;
+  else if(!o.anon) h.Authorization="Bearer "+KEY;
   if(o.prefer) h.Prefer=o.prefer;
   if(SKEY&&!o.anon) h["x-session-key"]=SKEY;
   return fetch(URL_+path,{method:o.method||"GET",headers:h,body:o.body===undefined?undefined:JSON.stringify(o.body)});
