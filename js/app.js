@@ -827,9 +827,9 @@ async function landingPage(){
   </section>
   <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:6px">منصة جاهزة تشوفها بعينك</h2>
    <p class="mini" style="line-height:1.9;margin-bottom:12px">دي منصة حقيقية شغّالة دلوقتي — نفس اللي هتاخدها، باسم المدرس ولونه.</p>
-   <div class="row" style="gap:10px;align-items:flex-start">
-    <img src="assets/demo-home.jpg" alt="الصفحة الرئيسية لمنصة مدرس" loading="lazy" style="width:49%;border-radius:14px;border:1px solid rgba(255,255,255,.08)">
-    <img src="assets/demo-course.jpg" alt="صفحة كورس فيها الدروس" loading="lazy" style="width:49%;border-radius:14px;border:1px solid rgba(255,255,255,.08)">
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start">
+    <img src="assets/demo-home.jpg" alt="الصفحة الرئيسية لمنصة مدرس" loading="lazy" style="width:100%;height:auto;display:block;border-radius:14px;border:1px solid rgba(255,255,255,.08)">
+    <img src="assets/demo-course.jpg" alt="صفحة كورس فيها الدروس" loading="lazy" style="width:100%;height:auto;display:block;border-radius:14px;border:1px solid rgba(255,255,255,.08)">
    </div>
    <div style="margin-top:12px"><a class="btn ghost" href="${DEMO}" target="_blank" rel="noopener">افتح المنصة التجريبية</a></div>
   </section>
