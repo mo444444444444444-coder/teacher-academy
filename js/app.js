@@ -742,6 +742,7 @@ async function ownerPage(){
   if(!ok){location.hash="#/";return}
   const __b3=C.BRAND;C.BRAND=PRODUCT();
   const list=await DB.t_teachers();
+  const reqs=await DB.platformRequests().catch(()=>[]);
   const tot=list.reduce((a,t)=>a+(+t.rev||0),0),pend=list.reduce((a,t)=>a+(+t.pending||0),0);
   shell(`<main class="page"><div class="wrap"><h1 class="pt">المنصات</h1>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
@@ -749,6 +750,7 @@ async function ownerPage(){
    <div class="card stat" style="padding:12px 6px"><b style="font-size:30px">${Math.round(tot)}</b><span style="font-size:12px">محصل (جنيه)</span></div>
    <div class="card stat" style="padding:12px 6px"><b style="font-size:30px">${Math.round(pend)}</b><span style="font-size:12px">معلق (جنيه)</span></div>
   </div>
+  ${reqs.length?`<h2 style="font-size:19px;margin:20px 0 10px">طلبات منصات (${reqs.length})</h2>${reqs.map(r=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(r.name)}</b><div class="mini" dir="ltr">${esc(r.phone)}</div><div class="mini">${esc([r.subject,r.grade,r.governorate].filter(Boolean).join(" · "))}</div>${r.note?`<div class="mini" style="margin-top:4px">${esc(r.note)}</div>`:""}</div><span class="pill ${r.status==="new"?"gold":"ok"}">${r.status==="new"?"جديد":"تم التواصل"}</span></div></div>`).join("")}`:""}
   ${list.length?"":`<div class="card" style="margin-top:18px;text-align:center;padding:34px 18px"><h2 style="margin:10px 0 6px;font-size:22px">مفيش منصات لسه</h2><p class="mini" style="margin-bottom:16px;line-height:1.8">أول مدرس يسجل، منصته هتظهر هنا على طول. تقدر كمان تعمل منصة جديدة بنفسك.</p><a class="btn" href="#/start" style="display:inline-block;min-width:200px">ابدأ بمنصة</a></div>`}
   ${list.map(t=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${esc(t.teacher||t.name)}</b><div class="mini" dir="ltr">${esc(t.phone||"")}</div><div class="mini">${t.students} طالب · ${t.courses} كورس · ${Math.round(+t.rev||0)} جنيه</div></div><span class="pill ${t.active?"ok":"bad"}">${t.active?"شغال":"موقوف"}</span><button class="btn sm ${t.active?"red":"ghost"}" data-tact="${t.id}" data-v="${t.active?0:1}">${t.active?"إيقاف":"تشغيل"}</button><a class="btn sm ghost" href="?t=${esc(t.slug)}">فتح</a><button class="btn sm dark" data-sup="${t.id}" data-slug="${esc(t.slug)}" data-nm="${esc(t.teacher||t.name)}">دخول دعم</button></div></div>`).join("")}
   </div></main>`,"owner");
@@ -782,28 +784,83 @@ const PRODUCT=()=>((window.CONFIG&&window.CONFIG.PRODUCT_NAME)||"منصة الم
 
 async function landingPage(){
   const strip=me?`<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><div class="row" style="flex-wrap:wrap;gap:8px"><span style="flex:1">انت داخل كـ${esc(me.name||"مستخدم")}${me.is_teacher?" (مدرس)":""}.</span><a class="btn sm" href="?t=${encodeURIComponent(DB.tenantSlug()||"")}#/teacher">افتح منصتك</a><a class="btn sm ghost" id="lp_out" href="#">تسجيل خروج</a></div></div>`:"";
+  const DEMO="?t=3d054086";
   const feats=[
-    ["كورسات ودروس","ارفع فيديوهاتك وملازمك، ورتّب الدروس بالترتيب اللي تحبه.","M4 6h16M4 12h16M4 18h10"],
-    ["كويزات بتصحيح فوري","اختيار من متعدد بيتصحح لوحده، ومقالي بتصححه بنفسك.","M9 12l2 2 4-4M12 3l9 4v6c0 5-4 7-9 8-5-1-9-3-9-8V7l9-4z"],
-    ["متابعة ولي الأمر","تقرير أسبوعي بلينك خاص لكل طالب، وحضور ودرجات وتقدم.","M12 8a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"]
+    ["كورسات ودروس مرتّبة","ارفع دروسك بالترتيب، نص وصور وملفات PDF، والفيديو من يوتيوب جوه المنصة.","M4 6h16M4 12h16M4 18h10"],
+    ["امتحانات بتصحح لوحدها","اختيار من متعدد بيتصحح فورًا، والمقالي بتصححه بنفسك، ودرجات وتقارير جاهزة.","M9 12l2 2 4-4M12 3l9 4v6c0 5-4 7-9 8-5-1-9-3-9-8V7l9-4z"],
+    ["تقارير لولي الأمر","لينك خاص لكل طالب: الحضور، الدرجات، والتقدم الأسبوعي.","M12 8a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"],
+    ["فلوسك بتروح لك مباشرة","الطالب بيحوّل على فودافون كاش أو إنستاباي، وانت بتأكد الطلب من لوحتك والكورس بيتفتح.","M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"],
+    ["شغّالة على الموبايل","الطالب بيفتحها من موبايله زي أي تطبيق، من غير ما يحمّل حاجة.","M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2z"],
+    ["باسمك ولونك","اسمك ولوجو ولون المنصة بتاعك، ومفيش أي علامة لمنصة تانية.","M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"]
   ];
-  const faq=[["المنصة مجانية فعلًا؟","أيوه. مفيش اشتراك ولا كارت. بتعمل منصتك وبتستخدمها ببلاش."],
-    ["الطلاب بيدخلوا إزاي؟","بيفتحوا لينك منصتك، بيسجلوا برقم موبايلهم، وانت بتديهم كود اشتراك بعد ما يدفعوا لك."],
-    ["الفلوس بتتحصل إزاي؟","الطالب بيحوّل على فودافون كاش أو إنستاباي، وانت بتأكد الطلب من لوحتك والكورس بيتفتح له."],
-    ["الفيديوهات بتتحمّل؟","الفيديو بيتحط من يوتيوب (Unlisted)، وبيتعرض جوه المنصة بعلامة مائية باسم الطالب."]];
+  const steps=[["١","ابعت طلبك","املا الفورم تحت: اسمك، رقمك، المادة، والمرحلة اللي بتدرّسها."],
+    ["٢","بنجهّز منصتك","بنعمل حسابك باسمك ولونك، وبنحوّل كورساتك وملازمك عليها."],
+    ["٣","ابعت اللينك لطلابك","الطالب بيسجل برقمه، بتفتح له الكورس بعد ما يدفع، وبيتابع من موبايله."]];
+  const gets=["كورسات ودروس بترتيبك","امتحانات وكويزات بتصحيح فوري","شهادات إتمام للطالب","تقرير أسبوعي لولي الأمر","لوحة مدرس فيها طلابك وفلوسك","وضع مساعدين (تصحيح ورد على الطلاب)"];
+  const lims=["مفيش حماية نسخ ١٠٠٪ للفيديو — العلامة المائية باسم الطالب بس","الفيديو من يوتيوب (Unlisted) مش مستضاف عندنا","تحصيل الفلوس يدوي (فودافون كاش / إنستاباي) مش أونلاين بكارت","مفيش تطبيق على المتاجر — بتشتغل من المتصفح وتتضاف للشاشة الرئيسية"];
+  const faq=[["المنصة مجانية فعلًا؟","أيوه. مفيش اشتراك ولا كارت. بنجهّز لك المنصة وبتستخدمها ببلاش."],
+    ["الطلاب بيدخلوا إزاي؟","بيفتحوا لينك منصتك، بيسجلوا برقم موبايلهم، وانت بتديهم الوصول بعد ما يدفعوا لك."],
+    ["أنا مش تقني — هعرف أستخدمها؟","أيوه. انت مش بتلمس أي كود. بتاخد لينك لوحة تحكم بلوجين، وكل حاجة بأزرار."],
+    ["الفيديوهات بتتحمّل؟","الفيديو بيتحط من يوتيوب، وبيتعرض جوه المنصة بعلامة مائية باسم الطالب ورقمه."],
+    ["بتاخد وقت قد إيه؟","من يوم ليومين من أول ما نبعت لك بياناتك."]];
   const __b=C.BRAND;C.BRAND=PRODUCT();
-  shell(`<main class="page"><div class="wrap" style="max-width:820px">${strip}
-  <h1 class="pt" style="font-size:32px">اعمل منصتك التعليمية في دقيقة</h1>
-  <p style="color:var(--mute);margin:10px 0 18px;line-height:1.9">منصة كاملة باسمك ولوجو بلونك: كورسات، دروس فيديو، كويزات بتصحيح فوري، شهادات إتمام، وتقرير أسبوعي لولي الأمر. مجانًا بالكامل، من غير كارت ولا اشتراك.</p>
-  <a class="btn" href="#/start" style="display:inline-block">اعمل منصتك مجانًا</a>
-  <div class="grid g3" style="margin-top:26px">${feats.map(f=>`<div class="card"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${f[2]}"/></svg><h3 style="margin:10px 0 6px">${f[0]}</h3><p class="mini">${f[1]}</p></div>`).join("")}</div>
-  <h2 style="margin:30px 0 10px;font-size:22px">أسئلة شائعة</h2>
-  ${faq.map(x=>`<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">${x[0]}</summary><p class="mini" style="margin-top:8px">${x[1]}</p></details>`).join("")}
-  <div style="margin-top:26px"><a class="btn ghost" href="#/start">ابدأ دلوقتي</a></div>
+  shell(`<main class="page"><div class="wrap" style="max-width:860px">${strip}
+  <section style="padding:14px 0 4px">
+   <span class="pill gold" style="margin-bottom:12px;display:inline-block">مجانًا بالكامل · من غير كارت</span>
+   <h1 style="font-size:33px;line-height:1.35;margin:6px 0 12px">منصتك التعليمية باسمك،<br>جاهزة في يومين</h1>
+   <p style="color:var(--mute);line-height:1.95;margin-bottom:18px">كورسات ودروس فيديو، امتحانات بتصحح لوحدها، تقارير لولي الأمر، وتحصيل فلوسك من غير ما تحاسب حد. كل ده على لينك واحد باسمك.</p>
+   <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn" href="#pf" style="min-width:190px;text-align:center">اطلب منصتك دلوقتي</a><a class="btn ghost" href="${DEMO}" target="_blank" rel="noopener" style="min-width:190px;text-align:center">شوف منصة شغّالة</a></div>
+  </section>
+  <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">إيه اللي بتاخده</h2>
+   <div class="grid g3">${feats.map(f=>`<div class="card"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${f[2]}"/></svg><h3 style="margin:10px 0 6px;font-size:16px">${f[0]}</h3><p class="mini" style="line-height:1.8">${f[1]}</p></div>`).join("")}</div>
+  </section>
+  <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">بتشتغل إزاي</h2>
+   ${steps.map(s=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:flex-start"><span style="font-size:22px;font-weight:800;color:var(--gold);min-width:26px">${s[0]}</span><div><b>${s[1]}</b><p class="mini" style="margin-top:4px;line-height:1.8">${s[2]}</p></div></div></div>`).join("")}
+  </section>
+  <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">كل ده جوه المنصة</h2>
+   <div class="card"><ul style="margin:0;padding-inline-start:20px;line-height:2.1">${gets.map(g=>`<li>${g}</li>`).join("")}</ul></div>
+  </section>
+  <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">بصراحة — إيه اللي مش موجود</h2>
+   <div class="card" style="border-color:var(--gold)"><ul style="margin:0;padding-inline-start:20px;line-height:2.1" class="mini">${lims.map(l=>`<li>${l}</li>`).join("")}</ul></div>
+  </section>
+  <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">منصة جاهزة تشوفها بعينك</h2>
+   <div class="card"><p class="mini" style="line-height:1.9;margin-bottom:12px">دي منصة حقيقية شغّالة دلوقتي — نفس اللي هتاخدها، باسم المدرس ولونه.</p><a class="btn ghost" href="${DEMO}" target="_blank" rel="noopener">افتح المنصة التجريبية</a></div>
+  </section>
+  <section style="margin-top:30px" id="pf">
+   <h2 style="font-size:22px;margin-bottom:6px">اطلب منصتك</h2>
+   <p class="mini" style="margin-bottom:12px;line-height:1.8">املا البيانات وهنكلمك على نفس الرقم.</p>
+   <form class="card" id="pform">
+    <label class="mini">الاسم</label><input class="inp" id="pf_name" placeholder="اسمك زي ما تحب يظهر على المنصة" maxlength="60" required>
+    <label class="mini" style="margin-top:10px;display:block">رقم الموبايل (واتساب)</label><input class="inp" id="pf_phone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" maxlength="15" required>
+    <div class="row" style="gap:10px;margin-top:10px"><div style="flex:1"><label class="mini">المادة</label><input class="inp" id="pf_subject" placeholder="إنجليزي" maxlength="40"></div><div style="flex:1"><label class="mini">المرحلة</label><input class="inp" id="pf_grade" placeholder="تالتة ثانوي" maxlength="40"></div></div>
+    <label class="mini" style="margin-top:10px;display:block">المحافظة</label><input class="inp" id="pf_gov" placeholder="القاهرة" maxlength="40">
+    <label class="mini" style="margin-top:10px;display:block">حاجة تحب تقولها؟ (اختياري)</label><textarea class="inp" id="pf_note" rows="3" maxlength="400" placeholder="عدد طلابك، عندك فيديوهات جاهزة، أي حاجة"></textarea>
+    <button class="btn" style="margin-top:14px;width:100%">ابعت الطلب</button>
+    <p class="mini" style="margin-top:8px;text-align:center">مفيش أي فلوس في الخطوة دي.</p>
+   </form>
+  </section>
+  <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">أسئلة شائعة</h2>
+  ${faq.map(x=>`<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">${x[0]}</summary><p class="mini" style="margin-top:8px;line-height:1.85">${x[1]}</p></details>`).join("")}
+  </section>
+  <div style="margin-top:26px;text-align:center"><a class="btn" href="#pf" style="display:inline-block;min-width:200px">اطلب منصتك</a></div>
   </div></main>${footer()}`,"home");
   C.BRAND=__b;
   const __tb=document.querySelector(".tabbar");if(__tb)__tb.remove();
   const lo=document.getElementById("lp_out");if(lo)lo.onclick=async e=>{e.preventDefault();await DB.logout();me=null;window.APP.route()};
+  const pf=document.getElementById("pform");
+  if(pf) pf.onsubmit=async e=>{
+    e.preventDefault();
+    const g=id=>{const el=document.getElementById(id);return el?el.value.trim():""};
+    const name=g("pf_name"),phone=g("pf_phone").replace(/[^\d+]/g,"");
+    if(name.length<3) return toast("اكتب اسمك");
+    if(phone.replace(/\D/g,"").length<8) return toast("اكتب رقم موبايل صح");
+    const btn=pf.querySelector("button");btn.disabled=true;const t0=btn.textContent;btn.textContent="بنبعت...";
+    try{
+      await DB.requestPlatform({name,phone,subject:g("pf_subject")||null,grade:g("pf_grade")||null,governorate:g("pf_gov")||null,note:g("pf_note")||null});
+      pf.outerHTML='<div class="card" style="border-color:var(--ok);text-align:center;padding:26px 16px"><h3 style="margin-bottom:8px">وصلنا طلبك</h3><p class="mini" style="line-height:1.9">هنكلمك على '+esc(phone)+' في أقرب وقت. لو مستعجل، ابعتلنا رسالة على نفس الرقم.</p></div>';
+      toast("تم إرسال الطلب");
+    }catch(x){btn.disabled=false;btn.textContent=t0;toast("حصلت مشكلة، جرب تاني")}
+  };
 }
 
 async function route(){
