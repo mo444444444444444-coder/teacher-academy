@@ -102,7 +102,7 @@ const D={
   needsLink(){try{return !TPARAM && !TSTORED && !SES}catch(e){return false}},
   tenantSlug(){return TENANT},
   isStaff(){return ROLE!=="student"},
-  async requestPlatform(b){return ins("platform_requests",b)},
+  async requestPlatform(b){return ins("platform_requests",b,"return=minimal")},
   async platformRequests(){return q("platform_requests","select=*&order=created_at.desc&limit=200")},
   async sessionOk(){if(!SES) return true;try{return !!(await rpc("session_valid"))}catch(e){return true}},
   async me(){
