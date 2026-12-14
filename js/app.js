@@ -750,11 +750,13 @@ async function ownerPage(){
    <div class="card stat" style="padding:12px 6px"><b style="font-size:30px">${Math.round(tot)}</b><span style="font-size:12px">محصل (جنيه)</span></div>
    <div class="card stat" style="padding:12px 6px"><b style="font-size:30px">${Math.round(pend)}</b><span style="font-size:12px">معلق (جنيه)</span></div>
   </div>
-  ${reqs.length?`<h2 style="font-size:19px;margin:20px 0 10px">طلبات منصات (${reqs.length})</h2>${reqs.map(r=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(r.name)}</b><div class="mini" dir="ltr">${esc(r.phone)}</div><div class="mini">${esc([r.subject,r.grade,r.governorate].filter(Boolean).join(" · "))}</div>${r.note?`<div class="mini" style="margin-top:4px">${esc(r.note)}</div>`:""}</div><span class="pill ${r.status==="new"?"gold":"ok"}">${r.status==="new"?"جديد":"تم التواصل"}</span></div></div>`).join("")}`:""}
+  ${reqs.length?`<h2 style="font-size:19px;margin:20px 0 10px">طلبات منصات (${reqs.length})</h2>${reqs.map(r=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(r.name)}</b><div class="mini" dir="ltr">${esc(r.phone)}</div><div class="mini">${esc([r.subject,r.grade,r.governorate].filter(Boolean).join(" · "))}</div>${r.note?`<div class="mini" style="margin-top:4px">${esc(r.note)}</div>`:""}</div><span class="pill ${r.status==="new"?"gold":"ok"}">${r.status==="new"?"جديد":"تم التواصل"}</span><button class="btn sm red" data-reqdel="${esc(r.id)}">مسح</button></div></div>`).join("")}<button class="btn sm ghost" id="reqclear" style="margin-bottom:14px">مسح كل الطلبات</button>`:""}
   ${list.length?"":`<div class="card" style="margin-top:18px;text-align:center;padding:34px 18px"><h2 style="margin:10px 0 6px;font-size:22px">مفيش منصات لسه</h2><p class="mini" style="margin-bottom:16px;line-height:1.8">أول مدرس يسجل، منصته هتظهر هنا على طول. تقدر كمان تعمل منصة جديدة بنفسك.</p><a class="btn" href="#/start" style="display:inline-block;min-width:200px">ابدأ بمنصة</a></div>`}
   ${list.map(t=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${esc(t.teacher||t.name)}</b><div class="mini" dir="ltr">${esc(t.phone||"")}</div><div class="mini">${t.students} طالب · ${t.courses} كورس · ${Math.round(+t.rev||0)} جنيه</div></div><span class="pill ${t.active?"ok":"bad"}">${t.active?"شغال":"موقوف"}</span><button class="btn sm ${t.active?"red":"ghost"}" data-tact="${t.id}" data-v="${t.active?0:1}">${t.active?"إيقاف":"تشغيل"}</button><a class="btn sm ghost" href="?t=${esc(t.slug)}">فتح</a><button class="btn sm dark" data-sup="${t.id}" data-slug="${esc(t.slug)}" data-nm="${esc(t.teacher||t.name)}">دخول دعم</button></div></div>`).join("")}
   </div></main>`,"owner");
-  document.querySelectorAll(".tabbar,.bnav,.bottom-nav,footer").forEach(e=>e.remove());
+    document.querySelectorAll("[data-reqdel]").forEach(b=>b.onclick=async()=>{if(!confirm("مسح الطلب ده؟"))return;try{await DB.delPlatformRequest(b.dataset.reqdel);toast("تم مسح الطلب");window.APP.route()}catch(e){toast("مش قادر أمسح")}});
+  const rcl=document.getElementById("reqclear");if(rcl)rcl.onclick=async()=>{if(!confirm("مسح كل طلبات المنصات؟ الخطوة دي مش بترجع"))return;try{await DB.clearPlatformRequests();toast("اتمسحت كل الطلبات");window.APP.route()}catch(e){toast("مش قادر أمسح")}};
+document.querySelectorAll(".tabbar,.bnav,.bottom-nav,footer").forEach(e=>e.remove());
   C.BRAND=__b3;
   let SUP=null;try{SUP=JSON.parse(localStorage.getItem("support_mode")||"null")}catch(e){}
   if(!(SUP&&SUP.sid)){try{const o=await DB.supportOpen();if(o&&o.sid){SUP=o;localStorage.setItem("support_mode",JSON.stringify(o))}}catch(e){}}
@@ -823,8 +825,13 @@ async function landingPage(){
   <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">بصراحة — إيه اللي مش موجود</h2>
    <div class="card" style="border-color:var(--gold)"><ul style="margin:0;padding-inline-start:20px;line-height:2.1" class="mini">${lims.map(l=>`<li>${l}</li>`).join("")}</ul></div>
   </section>
-  <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">منصة جاهزة تشوفها بعينك</h2>
-   <div class="card"><p class="mini" style="line-height:1.9;margin-bottom:12px">دي منصة حقيقية شغّالة دلوقتي — نفس اللي هتاخدها، باسم المدرس ولونه.</p><a class="btn ghost" href="${DEMO}" target="_blank" rel="noopener">افتح المنصة التجريبية</a></div>
+  <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:6px">منصة جاهزة تشوفها بعينك</h2>
+   <p class="mini" style="line-height:1.9;margin-bottom:12px">دي منصة حقيقية شغّالة دلوقتي — نفس اللي هتاخدها، باسم المدرس ولونه.</p>
+   <div class="row" style="gap:10px;align-items:flex-start">
+    <img src="assets/demo-home.jpg" alt="الصفحة الرئيسية لمنصة مدرس" loading="lazy" style="width:49%;border-radius:14px;border:1px solid rgba(255,255,255,.08)">
+    <img src="assets/demo-course.jpg" alt="صفحة كورس فيها الدروس" loading="lazy" style="width:49%;border-radius:14px;border:1px solid rgba(255,255,255,.08)">
+   </div>
+   <div style="margin-top:12px"><a class="btn ghost" href="${DEMO}" target="_blank" rel="noopener">افتح المنصة التجريبية</a></div>
   </section>
   <section style="margin-top:30px" id="pf">
    <h2 style="font-size:22px;margin-bottom:6px">اطلب منصتك</h2>
