@@ -61,4 +61,5 @@ $("zp").onclick=async()=>{const v=val();if(!v)return;$("m2").textContent=" جا�
  const fs=[];for(const n of FILES){const r=await fetch(n);if(!r.ok)throw new Error(n);fs.push({name:n,data:new Uint8Array(await r.arrayBuffer())})}
  fs.push({name:"js/config.js",data:new TextEncoder().encode(cfg(v.k))});
  const a=document.createElement("a");a.href=URL.createObjectURL(zip(fs));a.download="my-platform.zip";a.click();$("m2").textContent=" تم التنزيل: my-platform.zip"}catch(e){$("m2").textContent="";$("w").textContent="فشل تحميل ملف: "+e.message+". افتح الصفحة من رابط الموقع نفسه مش من ملف على الجهاز."}};
-</script></main></body></html>
+</script><p class="n" style="margin-top:18px">بعد ما تخلص، شوف <a href="guide-hossam.html" style="color:#8cf">دليل الاستخدام الكامل</a> — بيشرح كل تاب في لوحة المدرس خطوة بخطوة.</p>
+</main></body></html>
