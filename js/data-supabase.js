@@ -102,7 +102,7 @@ const D={
   needsLink(){try{return !TPARAM && !TSTORED && !SES}catch(e){return false}},
   tenantSlug(){return TENANT},
   isStaff(){return ROLE!=="student"},
-  async requestPlatform(b){return ins("platform_requests",b,"return=minimal")},
+  async requestPlatform(b){return rpc("request_platform",{p_name:b.name,p_phone:b.phone,p_subject:b.subject,p_grade:b.grade,p_gov:b.governorate,p_note:b.note})},
   async platformRequests(){return q("platform_requests","select=*&order=created_at.desc&limit=200")},
   async delPlatformRequest(id){return api("/rest/v1/platform_requests?id=eq."+encodeURIComponent(id),{method:"DELETE",prefer:"return=minimal"})},
   async clearPlatformRequests(){return api("/rest/v1/platform_requests?id=not.is.null",{method:"DELETE",prefer:"return=minimal"})},
