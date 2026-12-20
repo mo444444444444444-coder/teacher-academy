@@ -808,9 +808,9 @@ async function landingPage(){
   const __b=C.BRAND;C.BRAND=PRODUCT();
   shell(`<main class="page"><div class="wrap" style="max-width:860px">${strip}
   <section style="padding:14px 0 4px">
-   <span class="pill gold" style="margin-bottom:12px;display:inline-block">مجانًا بالكامل · من غير كارت</span>
+   <span class="pill gold" style="margin-bottom:12px;display:inline-block">مفيش عمولة على فلوس طلابك</span>
    <h1 style="font-size:33px;line-height:1.35;margin:6px 0 12px">منصتك التعليمية باسمك،<br>جاهزة في يومين</h1>
-   <p style="color:var(--mute);line-height:1.95;margin-bottom:18px">كورسات ودروس فيديو، امتحانات بتصحح لوحدها، تقارير لولي الأمر، وتحصيل فلوسك من غير ما تحاسب حد. كل ده على لينك واحد باسمك.</p>
+   <p style="color:var(--mute);line-height:1.95;margin-bottom:18px">كورسات ودروس فيديو، امتحانات بتصحح لوحدها، تقارير لولي الأمر، وطلابك بيدفعوا لك انت مباشرة. كل ده على لينك واحد باسمك.</p>
    <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn" href="#pf" style="min-width:190px;text-align:center">اطلب منصتك دلوقتي</a><a class="btn ghost" href="${DEMO}" target="_blank" rel="noopener" style="min-width:190px;text-align:center">شوف منصة شغّالة</a></div>
   </section>
   <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">إيه اللي بتاخده</h2>
@@ -849,7 +849,7 @@ async function landingPage(){
   <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">أسئلة شائعة</h2>
   ${faq.map(x=>`<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">${x[0]}</summary><p class="mini" style="margin-top:8px;line-height:1.85">${x[1]}</p></details>`).join("")}
   </section>
-  <div style="margin-top:26px;text-align:center"><a class="btn" href="#pf" style="display:inline-block;min-width:200px">اطلب منصتك</a><p class="mini" style="margin-top:12px"><a href="guide-hossam.html">شوف دليل الاستخدام كامل</a></p></div>
+  <div style="margin-top:26px;text-align:center"><a class="btn" href="#pf" style="display:inline-block;min-width:200px">اطلب منصتك</a><p class="mini" style="margin-top:12px"><a href="sales.html">شوف الباقات والأسعار</a> · <a href="guide-hossam.html">دليل الاستخدام</a></p></div>
   </div></main>${footer()}`,"home");
   C.BRAND=__b;
   const __tb=document.querySelector(".tabbar");if(__tb)__tb.remove();
