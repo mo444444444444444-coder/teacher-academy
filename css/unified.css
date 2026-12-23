@@ -1,0 +1,44 @@
+/* توحيد تجربة teacher-academy: تنقل داخلي واحد منظم، بلا صفحات متفرقة.
+   طبقة إضافية فقط — لا تعدل ولا تحذف أي تنسيق قائم في css/app.css */
+:root{--dock-h:64px}
+html,body{overflow-x:hidden}
+body{padding-bottom:calc(var(--dock-h) + env(safe-area-inset-bottom))}
+img,video,iframe{max-width:100%}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* الدوك السفلي الموحد */
+#uni-dock{position:fixed;inset-inline:0;bottom:0;z-index:90;height:calc(var(--dock-h) + env(safe-area-inset-bottom));
+ padding-bottom:env(safe-area-inset-bottom);display:flex;background:rgba(7,11,20,.97);
+ backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+ border-top:1px solid var(--line2,rgba(232,184,74,.35));box-shadow:0 -10px 30px rgba(0,0,0,.45)}
+[data-theme=light] #uni-dock{background:rgba(255,255,255,.97)}
+#uni-dock a,#uni-dock button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ background:none;border:0;color:var(--mute,#93a0ba);font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+ text-decoration:none;min-height:52px;padding:6px 2px}
+#uni-dock .ic{font-size:20px;line-height:1}
+#uni-dock a.on{color:var(--gold,#e8b84a)}
+[data-theme=light] #uni-dock a.on{color:var(--gold2,#c8921a)}
+
+/* قائمة «كل الأقسام» */
+#uni-sheet{position:fixed;inset:0;z-index:95;background:rgba(4,7,14,.62);display:none}
+#uni-sheet.open{display:block}
+#uni-sheet .box{position:absolute;inset-inline:0;bottom:0;max-height:86vh;overflow:auto;
+ background:var(--surface,#0e1525);color:var(--text,#eef1f8);border-top:1px solid var(--line2,rgba(232,184,74,.35));
+ border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+#uni-sheet h3{margin:16px 0 8px;font-size:16px;color:var(--gold,#e8b84a)}
+#uni-sheet h3:first-child{margin-top:0}
+#uni-sheet .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#uni-sheet .links a{display:flex;align-items:center;gap:8px;padding:12px;border:1px solid var(--line,rgba(255,255,255,.09));
+ border-radius:14px;background:var(--surface2,#131c31);color:inherit;text-decoration:none;font-weight:700;font-size:14.5px}
+#uni-sheet .close{width:100%;margin-top:18px;padding:13px;border:0;border-radius:14px;cursor:pointer;
+ background:var(--gold,#e8b84a);color:#1a1206;font:inherit;font-weight:800}
+
+/* توقيع المطور */
+#uni-dev{text-align:center;padding:22px 16px 8px;color:var(--mute,#93a0ba);font-size:14px}
+#uni-dev b{color:var(--gold,#e8b84a)}
+
+@media(min-width:900px){
+ #uni-dock{inset-inline:auto;right:50%;transform:translateX(50%);bottom:14px;width:min(640px,94vw);
+  border:1px solid var(--line2,rgba(232,184,74,.35));border-radius:20px;height:var(--dock-h);padding-bottom:0}
+ body{padding-bottom:calc(var(--dock-h) + 28px)}
+}
