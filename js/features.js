@@ -67,7 +67,7 @@ window.XT={
   async announce(){
     const a=await DB.announcements();
     return `<div class="card" style="margin-bottom:16px"><h3>إعلان جديد</h3><form id="af2"><textarea class="inp" id="at" placeholder="مثال: حصة مراجعة لايف الخميس 8 مساءً" required></textarea>${fld("al","لينك (اختياري) مثل لينك بث يوتيوب لايف أو Google Meet","","https://")}<button class="btn" style="margin-top:10px">نشر</button></form>
-    <p class="mini" style="margin-top:8px">الحصص اللايف: استخدم YouTube Live أو Google Meet (مجانيين) وانشر اللينك هنا.</p></div>
+    <p class="mini" style="margin-top:8px">الحصص اللايف: استخدم YouTube Live أو Google Meet وانشر اللينك هنا.</p></div>
     ${a.map(x=>`<div class="q-item"><div class="mini">${fdate(x.at)}</div><p>${esc(x.text)}</p>${window.APP.safeUrl(x.link)?`<a class="mini" dir="ltr" href="${esc(window.APP.safeUrl(x.link))}" target="_blank" rel="noopener">${esc(x.link)}</a>`:""}<div><button class="btn sm red" data-da="${x.id}" style="margin-top:6px">حذف</button></div></div>`).join("")||`<div class="empty-state">مفيش إعلانات.</div>`}`;
   },
   async homework(arg,cs){
@@ -88,7 +88,7 @@ window.XT={
     ${fld("s_LOGO_LETTER","حرف اللوجو لو مفيش صورة",s.LOGO_LETTER)}
     <div class="row" style="margin-top:10px"><label class="f" style="margin:0">اللون الأساسي <input type="color" id="s_COLOR_PRIMARY" value="${esc(s.COLOR_PRIMARY)}"></label><label class="f" style="margin:0">لون التمييز <input type="color" id="s_COLOR_ACCENT" value="${esc(s.COLOR_ACCENT)}"></label></div>
     ${fld("s_WHATSAPP","واتساب المدرس (دولي بدون +)",s.WHATSAPP,"201012345678")}
-    <h3 style="margin:18px 0 4px">حصة لايف (كارت "لايف دلوقتي" في الرئيسية)</h3><p class="mini">استخدم YouTube Live أو Google Meet (مجانيين). سيب اللينك فاضي علشان الكارت يختفي.</p>
+    <h3 style="margin:18px 0 4px">حصة لايف (كارت "لايف دلوقتي" في الرئيسية)</h3><p class="mini">استخدم YouTube Live أو Google Meet. سيب اللينك فاضي علشان الكارت يختفي.</p>
     ${fld("s_LIVE_TITLE","عنوان الحصة",s.LIVE_TITLE,"مراجعة Unit 1")}${fld("s_LIVE_AT","الميعاد (نص)",s.LIVE_AT,"الخميس 8 مساءً")}${fld("s_LIVE_LINK","لينك الحصة",s.LIVE_LINK,"https://...")}
     <h3 style="margin:18px 0 4px">شهادة الإتمام (تقدر تغيّر كلامها)</h3><p class="mini">الكلام ده هو اللي بيظهر في الشهادة اللي الطالب بيحمّلها PDF.</p>
     ${fld("s_CERT_TITLE","عنوان الشهادة",s.CERT_TITLE||"شهادة إتمام")}${fld("s_CERT_NOTE","السطر اللي قبل اسم الطالب",s.CERT_NOTE||("تشهد "+(s.BRAND||"")+" بأن الطالب/ة"))}${fld("s_CERT_SIGN","اسم اللي بيوقّع تحت (تحت إشراف)",s.CERT_SIGN||s.TEACHER_NAME)}

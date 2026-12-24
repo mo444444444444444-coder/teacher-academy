@@ -2,7 +2,7 @@
 <style>body{font-family:system-ui,Tahoma,sans-serif;background:#0b1020;color:#eee;margin:0;padding:20px}main{max-width:760px;margin:auto}h1{margin:.2em 0}label{display:block;margin:12px 0 4px;font-size:14px}input,textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #334;background:#141a30;color:#fff;font:inherit}button{margin:12px 8px 0 0;padding:12px 20px;border:0;border-radius:10px;background:#e8b84a;color:#111;font-weight:700;cursor:pointer;font:inherit;font-weight:700}button.s{background:#26304f;color:#fff}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.n{color:#9ab;font-size:13px}.st{background:#141a30;border-radius:14px;padding:14px 16px;margin:14px 0}.st b{color:#e8b84a}.w{color:#ff9a8a}.ok{color:#5fe0a0}@media(max-width:600px){.g{grid-template-columns:1fr}}</style></head><body><main>
 <p style="margin:0 0 8px"><a href="./" style="color:#8cf;text-decoration:none">‹ رجوع للرئيسية</a></p>
 <h1>تجهيز منصتك</h1><p class="n">املا البيانات مرة واحدة، والصفحة بتجهزلك كل حاجة: ملف قاعدة البيانات بضغطة نسخ، وملف الموقع جاهز للرفع. الصفحة بتشتغل على جهازك فقط ومفيش بيانات بتتبعت لأي مكان.</p>
-<div class="st"><b>الخطوة 1:</b> افتح حساب مجاني على <a style="color:#8cf" target="_blank" rel="noopener" href="https://supabase.com">supabase.com</a>، واعمل New project. بعد ما يجهز: Project Settings ثم API، وانسخ <b>Project URL</b> والمفتاح اللي بيبدأ بـ <b>sb_publishable_</b>.</div>
+<div class="st"><b>الخطوة 1:</b> افتح حساب على <a style="color:#8cf" target="_blank" rel="noopener" href="https://supabase.com">supabase.com</a>، واعمل New project. بعد ما يجهز: Project Settings ثم API، وانسخ <b>Project URL</b> والمفتاح اللي بيبدأ بـ <b>sb_publishable_</b>.</div>
 <div class="g"><div><label>رابط المشروع (Project URL)</label><input id="url" dir="ltr" placeholder="https://xxxx.supabase.co"></div><div><label>المفتاح العام (sb_publishable_...)</label><input id="key" dir="ltr"></div>
 <div><label>اسم المنصة</label><input id="brand"></div><div><label>اسمك</label><input id="teacher"></div>
 <div><label>المادة (افصل بفاصلة)</label><input id="subj"></div><div><label>الصف / المرحلة</label><input id="grade"></div>
@@ -12,7 +12,7 @@
 <p class="n">الشعار وصورتك والخطوط تقدر ترفعهم وتغيرهم بعد كده من لوحة المدرس بدون أي كود.</p>
 <p id="w" class="w"></p>
 <div class="st"><b>الخطوة 2: قاعدة البيانات.</b> اضغط الزر، وبعدين في Supabase افتح SQL Editor ثم New query والصق (Ctrl+V) واضغط Run. لازم تظهر Success.<br><button id="cs">نسخ كود قاعدة البيانات</button><span id="m1" class="ok"></span></div>
-<div class="st"><b>الخطوة 3: الموقع.</b> اضغط الزر لتنزيل ملف ZIP جاهز بكل بياناتك. بعدين افتح <a style="color:#8cf" target="_blank" rel="noopener" href="https://app.netlify.com/drop">app.netlify.com/drop</a> (حساب مجاني) واسحب الملف عليها، وبيطلعلك رابط منصتك. (أو Cloudflare Pages بنفس الطريقة).<br><button id="zp">تنزيل ملف الموقع ZIP</button><span id="m2" class="ok"></span></div>
+<div class="st"><b>الخطوة 3: الموقع.</b> اضغط الزر لتنزيل ملف ZIP جاهز بكل بياناتك. بعدين افتح <a style="color:#8cf" target="_blank" rel="noopener" href="https://app.netlify.com/drop">app.netlify.com/drop</a> واسحب الملف عليها، وبيطلعلك رابط منصتك. (أو Cloudflare Pages بنفس الطريقة).<br><button id="zp">تنزيل ملف الموقع ZIP</button><span id="m2" class="ok"></span></div>
 <div class="st"><b>الخطوة 4:</b> افتح رابط منصتك وسجّل حساب برقم موبايلك اللي كتبته فوق. هتلاقي نفسك مدرس تلقائي، ولوحة التحكم قدامك.</div>
 <script>
 const $=i=>document.getElementById(i),q=s=>JSON.stringify(s);

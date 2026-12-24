@@ -5,7 +5,7 @@ const XT=window.XT;
 const $=id=>document.getElementById(id);
 const fld=(id,l,v,ph="",t="text")=>`<label class="f">${l}</label><input class="inp" id="${id}" type="${t}" value="${esc(v||"")}" placeholder="${esc(ph)}">`;
 
-// الخطوط المتاحة (Google Fonts المجانية). "builtin" = محمّل أصلاً مع المنصة.
+// الخطوط المتاحة (Google Fonts). "builtin" = محمّل أصلاً مع المنصة.
 window.FONT_CHOICES={
   "Cairo":"builtin","El Messiri":"builtin",
   "Tajawal":"Tajawal:wght@400;500;700;800","Almarai":"Almarai:wght@400;700;800","IBM Plex Sans Arabic":"IBM+Plex+Sans+Arabic:wght@400;500;700",
@@ -74,11 +74,11 @@ XT.theme=async()=>{
   const SEC=C.SECTIONS||{};
   const img=(k,l,tall)=>`<div class="imgbox"><label class="f">${l}</label><div class="imgp ${tall||"sq"}" id="p_${k}">${C[k]?`<img src="${esc(safeUrl(C[k]))}" alt="">`:`<span>بدون</span>`}</div><input type="hidden" id="s_${k}" value="${esc(C[k]||"")}"><div class="row"><button type="button" class="btn sm dark" data-up="${k}">رفع صورة</button><button type="button" class="btn sm ghost" data-rm="${k}">حذف</button></div></div>`;
   return `<div class="card" style="margin-bottom:16px"><h3>معاينة مباشرة</h3><p class="mini">أي تغيير تعمله تحت بيظهر هنا وفي الصفحة كلها فوراً، ومش بيتحفظ إلا لما تدوس "حفظ المظهر".</p>
-    <div id="tpv" style="margin-top:12px;padding:20px;border:1px solid var(--line2);border-radius:var(--r);background:var(--surface)"><span class="badge">${esc(C.HERO_BADGE||"منصة تعليمية")}</span><h2 style="margin:8px 0">${esc(C.TAGLINE||"عنوان المنصة هنا")}</h2><p style="color:var(--mute)">ده شكل الفقرة العادية بالخط المختار. اكتب أي نص عربي وشوف الفرق بين الخطوط.</p><div class="row" style="margin-top:12px"><a class="btn">زرار رئيسي</a><a class="btn ghost">زرار ثانوي</a><span class="pill ok">مجاني</span></div><div class="card" style="margin-top:12px"><b>كارت</b><p class="mini">الزوايا بتتغير حسب الاستدارة.</p></div></div></div>
+    <div id="tpv" style="margin-top:12px;padding:20px;border:1px solid var(--line2);border-radius:var(--r);background:var(--surface)"><span class="badge">${esc(C.HERO_BADGE||"منصة تعليمية")}</span><h2 style="margin:8px 0">${esc(C.TAGLINE||"عنوان المنصة هنا")}</h2><p style="color:var(--mute)">ده شكل الفقرة العادية بالخط المختار. اكتب أي نص عربي وشوف الفرق بين الخطوط.</p><div class="row" style="margin-top:12px"><a class="btn">زرار رئيسي</a><a class="btn ghost">زرار ثانوي</a><span class="pill ok">جديد</span></div><div class="card" style="margin-top:12px"><b>كارت</b><p class="mini">الزوايا بتتغير حسب الاستدارة.</p></div></div></div>
   <form id="thf" class="card"><h3>الألوان</h3><div class="row" style="margin:10px 0;flex-wrap:wrap">${PALETTES.map((p,i)=>`<button type="button" class="btn sm ghost" data-pal="${i}" style="gap:8px"><i style="width:16px;height:16px;border-radius:50%;background:${p[2]};display:inline-block"></i>${p[0]}</button>`).join("")}</div>
   <div class="row"><label class="f" style="margin:0">لون التمييز <input type="color" id="t_acc" value="${esc(C.COLOR_ACCENT||"#e8b84a")}"></label><label class="f" style="margin:0">اللون الأساسي <input type="color" id="t_pri" value="${esc(C.COLOR_PRIMARY||"#0b1f3a")}"></label></div>
   <label class="f">الوضع الافتراضي للزوار</label><select class="inp" id="t_th"><option value="dark" ${C.THEME_DEFAULT!=="light"?"selected":""}>داكن</option><option value="light" ${C.THEME_DEFAULT==="light"?"selected":""}>فاتح</option></select>
-  <h3 style="margin:18px 0 6px">الخطوط</h3><p class="mini">خطوط عربية مجانية من Google Fonts. بتحتاج نت عند الزائر.</p>
+  <h3 style="margin:18px 0 6px">الخطوط</h3><p class="mini">خطوط عربية من Google Fonts. بتحتاج نت عند الزائر.</p>
   <label class="f">خط العناوين</label>${sel("t_fh",C.FONT_HEAD)}<label class="f">خط النصوص</label>${sel("t_fb",C.FONT_BODY)}
   <h3 style="margin:18px 0 6px">الشكل</h3><label class="f">استدارة الزوايا: <span id="t_rv">${C.RADIUS===undefined||C.RADIUS===""?18:C.RADIUS}</span>px</label><input type="range" id="t_r" min="0" max="32" step="1" value="${C.RADIUS===undefined||C.RADIUS===""?18:C.RADIUS}" style="width:100%">
   <h3 style="margin:18px 0 6px">أقسام الصفحة الرئيسية</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">${SECS.map(x=>`<label class="row" style="gap:8px"><input type="checkbox" data-sec="${x[0]}" ${SEC[x[0]]===false?"":"checked"}> ${x[1]}</label>`).join("")}</div>
