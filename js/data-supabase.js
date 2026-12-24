@@ -9,7 +9,7 @@ const SK=(CF.STORAGE_KEY||"academy")+"_sb";
 // وضع القاعدة المشتركة: كل مدرس له slug، والزائر بياخد الكتالوج من دالة public_catalog
 const TPARAM=(new URLSearchParams(location.search).get("t")||"").trim();
 if(TPARAM){try{localStorage.setItem("tenant_slug",TPARAM)}catch(e){}}
-let TSTORED="";try{TSTORED=localStorage.getItem("tenant_slug")||""}catch(e){}
+let TSTORED="";try{TSTORED=localStorage.getItem("tenant_slug")||"";if(!TPARAM&&TSTORED==="3d054086"){localStorage.removeItem("tenant_slug");TSTORED=""}}catch(e){}
 const TENANT=(TPARAM||TSTORED||CF.TENANT_SLUG||"").trim();let CAT=null;
 const norm=p=>(p||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
 const emailOf=ph=>"p"+ph+"@students.academy-app.net";

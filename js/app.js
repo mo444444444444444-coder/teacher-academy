@@ -786,7 +786,7 @@ const PRODUCT=()=>((window.CONFIG&&window.CONFIG.PRODUCT_NAME)||"منصة الم
 
 async function landingPage(){
   const strip=me?`<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><div class="row" style="flex-wrap:wrap;gap:8px"><span style="flex:1">انت داخل كـ${esc(me.name||"مستخدم")}${me.is_teacher?" (مدرس)":""}.</span><a class="btn sm" href="?t=${encodeURIComponent(DB.tenantSlug()||"")}#/teacher">افتح منصتك</a><a class="btn sm ghost" id="lp_out" href="#">تسجيل خروج</a></div></div>`:"";
-  const DEMO="?t=3d054086";
+  const DEMO="#/courses";
   const feats=[
     ["كورسات ودروس مرتّبة","ارفع دروسك بالترتيب، نص وصور وملفات PDF، والفيديو من يوتيوب جوه المنصة.","M4 6h16M4 12h16M4 18h10"],
     ["امتحانات بتصحح لوحدها","اختيار من متعدد بيتصحح فورًا، والمقالي بتصححه بنفسك، ودرجات وتقارير جاهزة.","M9 12l2 2 4-4M12 3l9 4v6c0 5-4 7-9 8-5-1-9-3-9-8V7l9-4z"],
@@ -811,7 +811,7 @@ async function landingPage(){
    <span class="pill gold" style="margin-bottom:12px;display:inline-block">مفيش عمولة على فلوس طلابك</span>
    <h1 style="font-size:33px;line-height:1.35;margin:6px 0 12px">منصتك التعليمية باسمك،<br>جاهزة في يومين</h1>
    <p style="color:var(--mute);line-height:1.95;margin-bottom:18px">كورسات ودروس فيديو، امتحانات بتصحح لوحدها، تقارير لولي الأمر، وطلابك بيدفعوا لك انت مباشرة. كل ده على لينك واحد باسمك.</p>
-   <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn" href="#pf" style="min-width:190px;text-align:center">اطلب منصتك دلوقتي</a><a class="btn ghost" href="${DEMO}" target="_blank" rel="noopener" style="min-width:190px;text-align:center">شوف منصة شغّالة</a></div>
+   <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn" href="#pf" style="min-width:190px;text-align:center">اطلب منصتك دلوقتي</a><a class="btn ghost" href="${DEMO}" style="min-width:190px;text-align:center">شوف منصة شغّالة</a></div>
   </section>
   <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">إيه اللي بتاخده</h2>
    <div class="grid g3">${feats.map(f=>`<div class="card"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${f[2]}"/></svg><h3 style="margin:10px 0 6px;font-size:16px">${f[0]}</h3><p class="mini" style="line-height:1.8">${f[1]}</p></div>`).join("")}</div>
@@ -826,12 +826,12 @@ async function landingPage(){
    <div class="card" style="border-color:var(--gold)"><ul style="margin:0;padding-inline-start:20px;line-height:2.1" class="mini">${lims.map(l=>`<li>${l}</li>`).join("")}</ul></div>
   </section>
   <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:6px">منصة جاهزة تشوفها بعينك</h2>
-   <p class="mini" style="line-height:1.9;margin-bottom:12px">دي منصة حقيقية شغّالة دلوقتي — نفس اللي هتاخدها، باسم المدرس ولونه.</p>
+   <p class="mini" style="line-height:1.9;margin-bottom:12px">دي معاينة عامة لشكل المنصة — منصتك هتكون باسمك ولونك انت.</p>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start">
-    <img src="assets/demo-home.jpg" alt="الصفحة الرئيسية لمنصة مدرس" loading="lazy" style="width:100%;height:auto;display:block;border-radius:14px;border:1px solid rgba(255,255,255,.08)">
-    <img src="assets/demo-course.jpg" alt="صفحة كورس فيها الدروس" loading="lazy" style="width:100%;height:auto;display:block;border-radius:14px;border:1px solid rgba(255,255,255,.08)">
+    <img src="assets/hero.jpg" alt="الصفحة الرئيسية لمنصة مدرس" loading="lazy" style="width:100%;height:auto;display:block;border-radius:14px;border:1px solid rgba(255,255,255,.08)">
+    <img src="assets/s1.jpg" alt="صفحة كورس فيها الدروس" loading="lazy" style="width:100%;height:auto;display:block;border-radius:14px;border:1px solid rgba(255,255,255,.08)">
    </div>
-   <div style="margin-top:12px"><a class="btn ghost" href="${DEMO}" target="_blank" rel="noopener">افتح المنصة التجريبية</a></div>
+   <div style="margin-top:12px"><a class="btn ghost" href="${DEMO}">افتح المنصة التجريبية</a></div>
   </section>
   <section style="margin-top:30px" id="pf">
    <h2 style="font-size:22px;margin-bottom:6px">اطلب منصتك</h2>
@@ -849,7 +849,7 @@ async function landingPage(){
   <section style="margin-top:30px"><h2 style="font-size:22px;margin-bottom:12px">أسئلة شائعة</h2>
   ${faq.map(x=>`<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">${x[0]}</summary><p class="mini" style="margin-top:8px;line-height:1.85">${x[1]}</p></details>`).join("")}
   </section>
-  <div style="margin-top:26px;text-align:center"><a class="btn" href="#pf" style="display:inline-block;min-width:200px">اطلب منصتك</a><p class="mini" style="margin-top:12px"><a href="sales.html">شوف الباقات والأسعار</a> · <a href="guide-hossam.html">دليل الاستخدام</a></p></div>
+  <div style="margin-top:26px;text-align:center"><a class="btn" href="#pf" style="display:inline-block;min-width:200px">اطلب منصتك</a><p class="mini" style="margin-top:12px"><a href="sales.html">شوف الباقات والأسعار</a> · <a href="guide.html">دليل الاستخدام</a></p></div>
   </div></main>${footer()}`,"home");
   C.BRAND=__b;
   const __tb=document.querySelector(".tabbar");if(__tb)__tb.remove();
